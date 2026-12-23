@@ -1,7 +1,7 @@
 # يبني نسخة التدشين: index.html و trip.pdf و cover.jpg. غيّر القيم هنا فقط
 import re,os,base64
 from playwright.sync_api import sync_playwright as P
-NAME='أئمة'
+NAME='اسم الرحلة يُعلن قريبًا'
 DEST='الشرقية'
 DATE=''          # مثال: '8 يناير' (تاريخ جمعة المشية)
 DATE_BACK=''     # مثال: '12 يناير'
@@ -20,27 +20,28 @@ html=f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>رحلة {NAME}</title>
+<title>رحلة حلقة حسان بن ثابت</title>
 <meta name="claude:search" content="Arabic announcement page for a study circle's group trip from Qassim to the Eastern Province. Shows a boarding-pass style ticket with the meeting point, Friday departure and Tuesday return, the fee, how to join, and what will be revealed soon. Gulf-coast illustration in teal and sand. Also: trip invitation, group travel launch page.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{desc}">
-<meta property="og:title" content="رحلة {NAME} | حلقة حسان بن ثابت"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{URL}"><meta property="og:image" content="{URL}cover.jpg">
+<meta property="og:title" content="رحلة حلقة حسان بن ثابت"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{URL}"><meta property="og:image" content="{URL}cover.jpg">
 {fonts}
 <style>{css}</style>
 </head>
 <body>
 {hcss}
 <style>
-header{{min-height:735px;background:#0a5f70}}header>svg{{top:auto;bottom:0;height:560px}}header img{{display:block;width:100%;height:auto}}
-.circle{{width:142px;padding:9px 11px}}
-.title{{width:min(74vw,320px);padding:0;margin-top:20px}}
-@media(min-width:760px){{header{{min-height:660px}}header>svg{{height:100%}}.circle{{width:176px}}.title{{width:370px;margin-top:-215px}}}}
+header{{min-height:640px;background:#0a5f70}}header>svg{{top:auto;bottom:0;height:540px}}
+.top{{justify-content:space-between;align-items:center;background:#073f4c;padding:14px max(5vw,20px) 24px}}
+.top::after{{content:"";position:absolute;inset:auto 0 0;height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath fill='%230a5f70' d='M0 12V9c6 0 6-7 12-7s6 7 12 7v3z'/%3E%3Cpath fill='none' stroke='%237fd0ca' stroke-width='2' d='M0 9c6 0 6-7 12-7s6 7 12 7'/%3E%3C/svg%3E") repeat-x center/24px 12px}}
+.top img{{display:block;height:clamp(118px,32vw,150px);width:auto}}.top img+img{{height:clamp(104px,28vw,132px)}}
+.title{{margin-top:26px}}
 </style>
 <header>
 {svg}
-<div class="top"><div class="frame circle"><img src="{img('logo-hassan')}" width="400" height="567" alt="حلقة حسان بن ثابت رضي الله عنه"></div></div>
-<div class="frame title"><h1><img src="{img('logo-aimmah')}" width="643" height="596" alt="رحلة {NAME}: ﴿وجعلنا منهم أئمة يهدون بأمرنا لما صبروا﴾"></h1></div>
+<div class="top"><img src="{img('logo-hassan')}" width="400" height="567" alt="حلقة حسان بن ثابت رضي الله عنه"><img src="{img('logo-aimmah')}" width="355" height="500" alt="أئمة"></div>
+<div class="frame title"><h1>{NAME}</h1><p>من القصيم إلى {DEST}</p></div>
 </header>
 <style>
 #trip{{background:var(--deep)}}
@@ -75,7 +76,7 @@ open(B+'/index.html','w',encoding='utf8').write(html)
 with P() as p:
     b=p.chromium.launch();F='file://'+B+'/index.html'
     g=b.new_page(viewport={'width':1200,'height':630});g.goto(F,wait_until='domcontentloaded');g.wait_for_timeout(600)
-    g.add_style_tag(content='header{min-height:630px!important}.title{width:350px!important}')
+    g.add_style_tag(content='header{min-height:630px!important}.title{margin-top:18px!important}')
     g.screenshot(path=B+'/cover.jpg',type='jpeg',quality=82)
     g=b.new_page(viewport={'width':430,'height':900});g.goto(F,wait_until='domcontentloaded');g.wait_for_timeout(600);g.emulate_media(media='screen')
     H=g.evaluate('Math.ceil(document.querySelector("footer").getBoundingClientRect().bottom)')+2
