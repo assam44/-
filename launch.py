@@ -1,0 +1,77 @@
+# يبني نسخة التدشين: index.html و trip.pdf و cover.jpg. غيّر القيم هنا فقط
+import re,os
+from playwright.sync_api import sync_playwright as P
+NAME='اسم الرحلة يُعلن قريبًا'
+DEST='الشرقية'
+DATE=''          # مثال: '8 يناير' (تاريخ جمعة المشية)
+DATE_BACK=''     # مثال: '12 يناير'
+FEE=''           # مثال: '350'
+B=os.path.dirname(os.path.abspath(__file__));URL='https://assam44.github.io/-/'
+s=open(B+'/src.html',encoding='utf8').read()
+css=re.search(r'<style>(.*?)</style>',s,re.S)[1]
+hcss=re.search(r'<style>\s*header\{.*?</style>',s,re.S)[0]
+svg=re.search(r'<svg viewBox="0 0 1200 640".*?</svg>',s,re.S)[0]
+fonts=re.search(r'<link rel="stylesheet"[^>]*>',s)[0]
+fee=f'<p class="big">{FEE} <small>ريال للشخص</small></p><p>حوّلها لمسؤول الرحلة عشان يتأكد مكانك.</p>' if FEE else '<p class="big">قريبًا</p><p>بنعلن المبلغ هنا، وبالتحويل يتأكد مكانك.</p>'
+desc=f'من القصيم إلى {DEST}. المشية بعد صلاة الجمعة والرجعة الثلاثاء بعد الظهر.'
+soon=[('توزيع المهام','الغداء والعشاء والقهوة والحلا والتغسيل، ومين عليه إيش'),('تقسيم السيارات','مين يركب مع مين'),('برنامج كل يوم','من الجمعة إلى الثلاثاء'),('يوزرك الخاص','تدخل فيه وتشوف المطلوب منك')]
+html=f'''<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>رحلة حلقة حسان بن ثابت</title>
+<meta name="claude:search" content="Arabic announcement page for a study circle's group trip from Qassim to the Eastern Province. Shows a boarding-pass style ticket with the meeting point, Friday departure and Tuesday return, the fee, how to join, and what will be revealed soon. Gulf-coast illustration in teal and sand. Also: trip invitation, group travel launch page.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="{desc}">
+<meta property="og:title" content="رحلة حلقة حسان بن ثابت"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{URL}"><meta property="og:image" content="{URL}cover.jpg">
+{fonts}
+<style>{css}</style>
+</head>
+<body>
+{hcss}
+<header>
+{svg}
+<div class="top"><div class="frame circle">حلقة حسان بن ثابت</div></div>
+<div class="frame title"><h1>{NAME}</h1><p>من القصيم إلى {DEST}</p></div>
+</header>
+<style>
+#trip{{background:var(--deep)}}
+.ticket{{background:#fff;color:#0b2a31;border-radius:14px;max-width:820px;margin:auto;overflow:hidden}}
+.way{{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding:24px clamp(18px,5vw,44px);background:#ffb23e}}
+.way b{{display:block;font:700 clamp(28px,8vw,44px)/1.2 "Reem Kufi",Tahoma,sans-serif}}.way div:last-child{{text-align:end}}
+.way svg{{width:clamp(56px,16vw,110px)}}
+.when{{display:grid;grid-template-columns:1fr 1fr;padding:22px 0}}
+.when div{{padding-inline:clamp(18px,5vw,44px)}}.when div+div{{border-inline-start:2px dashed #9cc9c6}}
+.when b{{display:block;font:700 28px/1.3 "Reem Kufi",Tahoma,sans-serif;color:#0b6e7c}}.ticket span{{color:#43636a;font-size:15px}}.way span{{color:#0b2a31}}
+.meet{{border-top:2px dashed #9cc9c6;padding:18px clamp(18px,5vw,44px) 22px}}.meet b{{display:block;font-size:19px}}
+.two{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:36px}}
+.big{{font:700 60px/1.25 "Reem Kufi",Tahoma,sans-serif;color:var(--link)}}.big small{{font-size:21px}}
+.two ol{{counter-reset:n;margin-top:12px}}.two li{{counter-increment:n;display:flex;gap:14px;align-items:center;padding:9px 0}}
+.two li::before{{content:counter(n,arabic-indic);flex:0 0 40px;height:40px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:600}}
+#soon li{{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}}#soon li p{{color:var(--mute)}}
+#soon li>span{{flex:none;background:var(--sun);color:#0b2a31;font-weight:600;border-radius:5px;padding:3px 12px}}
+footer{{background:var(--deep);color:#fff;text-align:center;padding:30px 16px}}
+</style>
+<section class="band" id="trip"><div class="ticket">
+<div class="way"><div><span>من</span><b>القصيم</b></div><svg viewBox="0 0 110 40" aria-hidden="true"><path d="M4 36h102" stroke="#0b2a31" stroke-width="3" stroke-dasharray="7 6"/><path fill="#0b6e7c" d="M20 27V17l12-3 11-10h26l12 11h9v12z"/><path fill="#fff" d="M38 14l8-7h9v7zM59 7h8l8 7H59z"/><circle cx="36" cy="28" r="7" fill="#0b2a31"/><circle cx="74" cy="28" r="7" fill="#0b2a31"/></svg><div><span>إلى</span><b>{DEST}</b></div></div>
+<div class="when"><div><span>المشية</span><b>الجمعة{' '+DATE if DATE else ''}</b>بعد صلاة الجمعة</div><div><span>الرجعة</span><b>الثلاثاء{' '+DATE_BACK if DATE_BACK else ''}</b>بعد الظهر</div></div>
+<div class="meet"><span>التجمع</span><b>جامع ابن القيم</b></div>
+</div></section>
+<section class="band soft"><div class="in two"><div><h2>الرسوم</h2>{fee}</div><div><h2>كيف تنضم؟</h2><ol><li>بلّغ مسؤول الرحلة إنك معنا.</li><li>حوّل الرسوم بعد إعلانها.</li><li>يوصلك يوزرك الخاص بالموقع.</li></ol></div></div></section>
+<section class="band" id="soon"><div class="in"><h2>ينزل هنا قريبًا</h2><p class="lead">إذا اكتمل العدد نوزع كل شي، وتلقاه على نفس هالرابط.</p><ul>{''.join(f'<li><div><h3>{a}</h3><p>{b}</p></div><span>قريبًا</span></li>' for a,b in soon)}</ul></div></section>
+<footer>حلقة حسان بن ثابت</footer>
+</body>
+</html>
+'''
+open(B+'/index.html','w',encoding='utf8').write(html)
+with P() as p:
+    b=p.chromium.launch();F='file://'+B+'/index.html'
+    g=b.new_page(viewport={'width':1200,'height':630});g.goto(F,wait_until='domcontentloaded');g.wait_for_timeout(600)
+    g.add_style_tag(content='header{min-height:630px!important}.title{margin-top:20px!important}.circle{font-size:26px!important}')
+    g.screenshot(path=B+'/cover.jpg',type='jpeg',quality=82)
+    g=b.new_page(viewport={'width':430,'height':900});g.goto(F,wait_until='domcontentloaded');g.wait_for_timeout(600);g.emulate_media(media='screen')
+    H=g.evaluate('Math.ceil(document.querySelector("footer").getBoundingClientRect().bottom)')+2
+    g.pdf(path=B+'/trip.pdf',width='430px',height=f'{H}px',print_background=True,margin=dict(top='0',bottom='0',left='0',right='0'))
+    for n,w,d in(('l',360,'light'),('d',390,'dark')):
+        g=b.new_page(viewport={'width':w,'height':844},color_scheme=d);g.goto(F,wait_until='domcontentloaded');g.wait_for_timeout(400);g.screenshot(path=f'/tmp/{n}.png',full_page=True);print(w,g.evaluate('document.documentElement.scrollWidth'))
