@@ -15,7 +15,7 @@ fonts=re.search(r'<link rel="stylesheet"[^>]*>',s)[0]
 img=lambda n:'data:image/webp;base64,'+base64.b64encode(open(f'{B}/{n}.webp','rb').read()).decode()
 fee=f'<p class="big">{FEE} <small>ريال للشخص</small></p><p>حوّلها لمسؤول الرحلة عشان يتأكد مكانك.</p>' if FEE else '<p class="big">قريبًا</p><p>بنعلن المبلغ هنا، وبالتحويل يتأكد مكانك.</p>'
 desc=f'من القصيم إلى {DEST}. المشية بعد صلاة الجمعة والرجعة الثلاثاء بعد الظهر.'
-soon=[('توزيع المهام','الغداء والعشاء والقهوة والحلا والتغسيل، ومين عليه إيش'),('تقسيم السيارات','مين يركب مع مين'),('برنامج كل يوم','من الجمعة إلى الثلاثاء'),('يوزرك الخاص','تدخل فيه وتشوف المطلوب منك')]
+soon=[('جداول المهام الأربعة','الغداء والعشاء والتسبيع، القهوة والشاهي والحلى، الصلاة والأذان، وكلمات بعد الصلاة'),('تقسيم السيارات','مين يركب مع مين'),('برنامج كل يوم','من الجمعة إلى الثلاثاء'),('يوزرك الخاص','تدخل فيه وتشوف المطلوب منك')]
 html=f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -72,7 +72,7 @@ footer{{background:var(--deep);color:#fff;text-align:center;padding:30px 16px}}
 </body>
 </html>
 '''
-open(B+'/index.html','w',encoding='utf8').write(html)
+open(B+'/launch.html','w',encoding='utf8').write(html);open(B+'/index.html','w',encoding='utf8').write(html)
 with P() as p:
     b=p.chromium.launch();F='file://'+B+'/index.html'
     g=b.new_page(viewport={'width':1200,'height':630});g.goto(F,wait_until='domcontentloaded');g.wait_for_timeout(600)
