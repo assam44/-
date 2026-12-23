@@ -28,9 +28,14 @@ with P() as p:
     for i,v in h.items():
         s,n=re.subn(r'(<(\w+)[^>]*\bid="%s"[^>]*>)(</\2>)'%i,lambda m:m[1]+v+m[3],s,count=1); assert n==1,i
     open('index.html','w',encoding='utf8').write(s)
-    # with script: login works
-    g.goto(''+BASE+'/index.html#h05',wait_until='domcontentloaded');print(g.inner_text('#mine h2'),g.locator('#all').count());g.wait_for_timeout(500)
-    g.locator('#mine').screenshot(path='/tmp/m.png')
+    # with script: login, welcome, menu, section
+    U=BASE+'/index.html';g.goto(U,wait_until='domcontentloaded');g.wait_for_timeout(400);g.screenshot(path='/tmp/1.png')
+    g.fill('#traveller','99');g.click('#lf button');assert g.inner_text('#err')
+    g.fill('#traveller','h05');g.click('#lf button');g.wait_for_timeout(200);print(g.inner_text('#hi h2'));g.screenshot(path='/tmp/2.png')
+    g.click('#go');g.wait_for_timeout(200);print(g.inner_text('#todo'));g.screenshot(path='/tmp/3.png',full_page=True)
+    g.click('[data-go=plan]');g.wait_for_timeout(200);g.screenshot(path='/tmp/4.png');assert g.locator('section.band:visible').count()==1
+    g.go_back();g.wait_for_timeout(200);assert g.is_visible('#menu');g.click('#out');g.wait_for_timeout(200);assert g.is_visible('#login')
+    g.goto(U+'#h12',wait_until='domcontentloaded');g.reload(wait_until='domcontentloaded');print(g.inner_text('#hi h2'))
     # without script
     c=b.new_context(java_script_enabled=False,viewport={'width':430,'height':900});g=c.new_page()
     t=re.sub(r'<script>.*?</script>','',s,flags=re.S).replace('<details','<details open').replace('<details open open','<details open')
