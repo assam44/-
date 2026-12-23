@@ -1,7 +1,7 @@
 # يبني نسخة التدشين: index.html و trip.pdf و cover.jpg. غيّر القيم هنا فقط
-import re,os
+import re,os,base64
 from playwright.sync_api import sync_playwright as P
-NAME='اسم الرحلة يُعلن قريبًا'
+NAME='أئمة'
 DEST='الشرقية'
 DATE=''          # مثال: '8 يناير' (تاريخ جمعة المشية)
 DATE_BACK=''     # مثال: '12 يناير'
@@ -12,6 +12,7 @@ css=re.search(r'<style>(.*?)</style>',s,re.S)[1]
 hcss=re.search(r'<style>\s*header\{.*?</style>',s,re.S)[0]
 svg=re.search(r'<svg viewBox="0 0 1200 640".*?</svg>',s,re.S)[0]
 fonts=re.search(r'<link rel="stylesheet"[^>]*>',s)[0]
+img=lambda n:'data:image/webp;base64,'+base64.b64encode(open(f'{B}/{n}.webp','rb').read()).decode()
 fee=f'<p class="big">{FEE} <small>ريال للشخص</small></p><p>حوّلها لمسؤول الرحلة عشان يتأكد مكانك.</p>' if FEE else '<p class="big">قريبًا</p><p>بنعلن المبلغ هنا، وبالتحويل يتأكد مكانك.</p>'
 desc=f'من القصيم إلى {DEST}. المشية بعد صلاة الجمعة والرجعة الثلاثاء بعد الظهر.'
 soon=[('توزيع المهام','الغداء والعشاء والقهوة والحلا والتغسيل، ومين عليه إيش'),('تقسيم السيارات','مين يركب مع مين'),('برنامج كل يوم','من الجمعة إلى الثلاثاء'),('يوزرك الخاص','تدخل فيه وتشوف المطلوب منك')]
@@ -19,21 +20,27 @@ html=f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>رحلة حلقة حسان بن ثابت</title>
+<title>رحلة {NAME}</title>
 <meta name="claude:search" content="Arabic announcement page for a study circle's group trip from Qassim to the Eastern Province. Shows a boarding-pass style ticket with the meeting point, Friday departure and Tuesday return, the fee, how to join, and what will be revealed soon. Gulf-coast illustration in teal and sand. Also: trip invitation, group travel launch page.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{desc}">
-<meta property="og:title" content="رحلة حلقة حسان بن ثابت"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{URL}"><meta property="og:image" content="{URL}cover.jpg">
+<meta property="og:title" content="رحلة {NAME} | حلقة حسان بن ثابت"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{URL}"><meta property="og:image" content="{URL}cover.jpg">
 {fonts}
 <style>{css}</style>
 </head>
 <body>
 {hcss}
+<style>
+header{{min-height:735px;background:#0a5f70}}header>svg{{top:auto;bottom:0;height:560px}}header img{{display:block;width:100%;height:auto}}
+.circle{{width:142px;padding:9px 11px}}
+.title{{width:min(74vw,320px);padding:0;margin-top:20px}}
+@media(min-width:760px){{header{{min-height:660px}}header>svg{{height:100%}}.circle{{width:176px}}.title{{width:370px;margin-top:-215px}}}}
+</style>
 <header>
 {svg}
-<div class="top"><div class="frame circle">حلقة حسان بن ثابت</div></div>
-<div class="frame title"><h1>{NAME}</h1><p>من القصيم إلى {DEST}</p></div>
+<div class="top"><div class="frame circle"><img src="{img('logo-hassan')}" width="400" height="567" alt="حلقة حسان بن ثابت رضي الله عنه"></div></div>
+<div class="frame title"><h1><img src="{img('logo-aimmah')}" width="643" height="596" alt="رحلة {NAME}: ﴿وجعلنا منهم أئمة يهدون بأمرنا لما صبروا﴾"></h1></div>
 </header>
 <style>
 #trip{{background:var(--deep)}}
@@ -68,10 +75,10 @@ open(B+'/index.html','w',encoding='utf8').write(html)
 with P() as p:
     b=p.chromium.launch();F='file://'+B+'/index.html'
     g=b.new_page(viewport={'width':1200,'height':630});g.goto(F,wait_until='domcontentloaded');g.wait_for_timeout(600)
-    g.add_style_tag(content='header{min-height:630px!important}.title{margin-top:20px!important}.circle{font-size:26px!important}')
+    g.add_style_tag(content='header{min-height:630px!important}.title{width:350px!important}')
     g.screenshot(path=B+'/cover.jpg',type='jpeg',quality=82)
     g=b.new_page(viewport={'width':430,'height':900});g.goto(F,wait_until='domcontentloaded');g.wait_for_timeout(600);g.emulate_media(media='screen')
     H=g.evaluate('Math.ceil(document.querySelector("footer").getBoundingClientRect().bottom)')+2
     g.pdf(path=B+'/trip.pdf',width='430px',height=f'{H}px',print_background=True,margin=dict(top='0',bottom='0',left='0',right='0'))
-    for n,w,d in(('l',360,'light'),('d',390,'dark')):
-        g=b.new_page(viewport={'width':w,'height':844},color_scheme=d);g.goto(F,wait_until='domcontentloaded');g.wait_for_timeout(400);g.screenshot(path=f'/tmp/{n}.png',full_page=True);print(w,g.evaluate('document.documentElement.scrollWidth'))
+    for n,w,d in(('l',360,'light'),('d',390,'dark'),('w',820,'light')):
+        g=b.new_page(viewport={'width':w,'height':844},color_scheme=d);g.goto(F,wait_until='domcontentloaded');g.wait_for_timeout(400);g.screenshot(path=f'/tmp/{n}.png');print(w,g.evaluate('document.documentElement.scrollWidth'))
