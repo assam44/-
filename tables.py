@@ -1,4 +1,5 @@
-# توزيع الجداول الأربعة على أي عدد: كل شخص ياخذ من كل جدول، والفرق بين أي اثنين داخل الجدول مرة وحدة بالكثير
+# توزيع الجداول الأربعة والمسابقات على أي عدد: كل شخص ياخذ من كل جدول، والفرق بين أي اثنين داخل الجدول مرة وحدة بالكثير
+# المسابقات (المجموعة الخامسة): شخص لكل يوم، وتنحسب ضمن مجموع مهامه
 import random
 DAYS=['الجمعة','السبت','الأحد','الاثنين','الثلاثاء']
 STOPS=['الفجر','الظهر والعصر','المغرب والعشاء']
@@ -10,11 +11,13 @@ def slots(n):
         tot=min(opts,key=lambda t:abs(t-2.4*len(ev))) if opts else max(n,lo*len(ev))
         q,r=divmod(tot,len(ev));order=sorted(range(len(ev)),key=lambda i:ev[i][0]!='العشاء')
         big=set(order[:r]);return [e for i,e in enumerate(ev) for _ in range(q+(i in big))]
-    e1=[('الغداء',d,-1) for d in(1,2,3)]+[('العشاء',d,-1) for d in range(4)]+[('التسبيع',d,-1) for d in range(4)]
-    e2=[(k,d,-1) for d in range(4) for k in('القهوة والشاهي','الحلى')]
-    t2=sized(e2,2,3) if any(16<=k*n<=24 for k in(1,2,3)) else sized(e2,1,3)
+    e1=[(k,d,-1) for d in(1,2,3) for k in('الغداء','التسبيع بعد الغداء')]+[(k,d,-1) for d in range(4) for k in('العشاء','التسبيع بعد العشاء')]
+    e2=[('القهوة والشاهي الصباحية',d,-1) for d in(1,2,3,4)]+[(k,d,-1) for d in range(4) for k in('القهوة والشاهي المسائية','الحلى')]
+    t2=sized(e2,2,3)
     e4=[('كلمة',d,s) for d,s in PR]
-    return [sized(e1,2,3),t2,[(k,d,s) for d,s in PR for k in('إمام','مؤذن')],e4+[e4[i*len(e4)//max(1,n-len(e4))] for i in range(max(0,n-len(e4)))]]
+    return [sized(e1,2,3),t2,[(k,d,s) for d,s in PR for k in('إمام','مؤذن')],e4+[e4[i*len(e4)//max(1,n-len(e4))] for i in range(max(0,n-len(e4)))],[('المسابقة',d,-1) for d in range(5)]]
+FOOD={'الغداء','التسبيع بعد الغداء','العشاء','التسبيع بعد العشاء'}
+BAD=[{'الغداء','التسبيع بعد الغداء'},{'العشاء','التسبيع بعد العشاء'},{'القهوة والشاهي المسائية','الحلى'}]
 def cost(it):
     c=0;L=[0]*5
     for i,(k,d,s) in enumerate(it):
@@ -22,8 +25,8 @@ def cost(it):
         for (k2,d2,s2) in it[:i]:
             if d==d2:
                 if s==s2>=0:c+=100                          # دورين بنفس الوقفة
-                if {k,k2}<={'الغداء','العشاء','التسبيع'}:c+=40 # يطبخ ويسبّع بنفس اليوم
-                if {k,k2}<={'القهوة والشاهي','الحلى'}:c+=40
+                if k!=k2 and {k,k2} in BAD:c+=100              # يطبخ ويسبّع لنفس الوجبة، أو قهوة وحلى بنفس الوقت
+                elif {k,k2}<=FOOD:c+=20
             if k==k2:c+=6                                   # تنويع
     return c+sum(x*x for x in L)
 def assign(n,seed=1):
@@ -34,7 +37,7 @@ def assign(n,seed=1):
             T=T[:];R.shuffle(T);own+=[(ptr+i)%n for i in range(len(T))];sl+=T;ptr=(ptr+len(T))%n
         g=[i for i,T in enumerate(S) for _ in T];P=[[] for _ in range(n)]
         for i,p in enumerate(own):P[p].append(i)
-        by=[[i for i in range(len(sl)) if g[i]==k] for k in range(4)]
+        by=[[i for i in range(len(sl)) if g[i]==k] for k in range(5)]
         C=[cost([sl[i] for i in p]) for p in P]
         for step in range(25000):
             i=R.randrange(len(sl));j=R.choice(by[g[i]]);p,q=own[i],own[j]
@@ -54,7 +57,7 @@ def check(A):
             for y in p[:i]:
                 if x[1]==y[1]:
                     assert not(x[2]==y[2]>=0),n
-                    assert not(x[3]==y[3]==0),(n,x,y)
+                    assert {x[0],y[0]} not in BAD,(n,x,y)
     return min(tot),max(tot)
 if __name__=='__main__':
     for n in range(8,19):

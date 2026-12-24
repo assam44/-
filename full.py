@@ -7,7 +7,6 @@ B=os.path.dirname(os.path.abspath(__file__))
 CARS=[['شخص 1|أبو محمد','شخص 2|أبو عبدالله','شخص 3|أبو خالد','شخص 4|أبو فهد'],['شخص 5|أبو سعود','شخص 6|أبو ناصر','شخص 7|أبو صالح','شخص 8|أبو إبراهيم'],['شخص 9|أبو علي','شخص 10|أبو يوسف','شخص 11|أبو تركي','شخص 12|أبو أنس']]
 SAMPLE=True
 MAP=''      # رابط خرائط قوقل لجامع ابن القيم
-CULTURE=[]  # المسابقات: ('اسم المسابقة','متى','الوصف')
 ALL=[x.split('|') for c in CARS for x in c];NAMES=[a for a,_ in ALL];N=len(ALL);A=assign(N);check(A)
 def norm(s):
     s=re.sub('[\u064b-\u0652\u0640\\s]','',s);s=re.sub('[أإآ]','ا',s).replace('ى','ي').replace('ة','ه');return re.sub('^(ابو|ابا|ابي)','',s)
@@ -18,16 +17,17 @@ who=lambda k,d,s:'<br>'.join(f'<span data-p="{i}">{e(NAMES[i])}</span>' for i in
 def table(cols,rows):
     return '<table><thead><tr>'+''.join(f'<th>{c}</th>' for c in cols)+'</tr></thead><tbody>'+''.join('<tr>'+f'<th>{r[0]}</th>'+''.join(f'<td>{c}</td>' for c in r[1:])+'</tr>' for r in rows)+'</tbody></table>'
 def pr(f):return [[DAYS[d]]+[f(d,s) if (d,s) in PR else '—' for s in range(3)] for d in range(5)]
-tb=[table(['اليوم','الغداء','العشاء','التسبيع'],[[DAYS[d]]+[who(k,d,-1) for k in('الغداء','العشاء','التسبيع')] for d in range(4)]),
-table(['اليوم','القهوة والشاهي','الحلى'],[[DAYS[d]]+[who(k,d,-1) for k in('القهوة والشاهي','الحلى')] for d in range(4)]),
+two=lambda d:(f'<small>بعد الغداء</small>{who("التسبيع بعد الغداء",d,-1)}' if d else '')+f'<small>بعد العشاء</small>{who("التسبيع بعد العشاء",d,-1)}'
+tb=[table(['اليوم','الغداء','العشاء','التسبيع'],[[DAYS[d],who('الغداء',d,-1),who('العشاء',d,-1),two(d)] for d in range(4)]),
+table(['اليوم','قهوة وشاهي الصباح','قهوة وشاهي المساء','الحلى مساءً'],[[DAYS[d]]+[who(k,d,-1) for k in('القهوة والشاهي الصباحية','القهوة والشاهي المسائية','الحلى')] for d in range(5)]),
 table(['اليوم']+STOPS,pr(lambda d,s:f'<small>إمام</small>{who("إمام",d,s)}<small>مؤذن</small>{who("مؤذن",d,s)}')),
 table(['اليوم']+STOPS,pr(lambda d,s:who('كلمة',d,s)))]
-notes=['','','ثلاث وقفات باليوم لأننا مسافرين ونجمع.','كلمة قصيرة بعد كل وقفة صلاة.']
+notes=['التسبيع فترتين: بعد الغداء وبعد العشاء.','القهوة والشاهي صباح ومساء، والحلى في المساء.','ثلاث وقفات باليوم لأننا مسافرين ونجمع.','كلمة قصيرة بعد كل وقفة صلاة.']
 back='<button class="back" type="button" data-go="home">رجوع للمربعات</button>'
 tabs=''.join(f'<section class="band v" id="t{i+1}"><div class="in">{back}<h2>{T[i]}</h2><p class="lead">{notes[i]}</p><div class="frame todo" id="todo{i+1}"></div><h3 class="allh">الجدول كامل</h3>{t}</div></section>' for i,t in enumerate(tb))
 cars=''.join(f'<div class="car"><h3>سيارة {i+1}</h3><ul>'+''.join(f'<li class="{"" if k else "drv"}"><span data-p="{sum(map(len,CARS[:i]))+k}">{e(x.split("|")[0])}</span><small>{"راكب" if k else "السائق"}</small></li>' for k,x in enumerate(c))+'</ul></div>' for i,c in enumerate(CARS))
 def when(x):return DAYS[x[1]]+('، '+STOPS[x[2]] if x[2]>=0 else '')
-data=[{'name':NAMES[i],'k':K[i],'todo':[[[x[0],when(x)] for x in sorted(A[i],key=lambda x:(x[1],x[2])) if x[3]==t] for t in range(4)]} for i in range(N)]
+data=[{'name':NAMES[i],'k':K[i],'todo':[[[x[0],when(x)] for x in sorted(A[i],key=lambda x:(x[1],x[2])) if x[3]==t] for t in range(5)]} for i in range(N)]
 L=open(B+'/launch.html',encoding='utf8').read()
 head=L[:L.index('<section class="band" id="trip">')]
 ticket=re.search(r'<div class="ticket">.*?</div>\n</div></section>',L,re.S)[0][:-len('</div></section>')]
@@ -35,8 +35,7 @@ tcss=re.search(r'<style>\s*#trip\{.*?</style>',L,re.S)[0]
 steps=[('الجمعة، بعد صلاة الجمعة','التجمع عند جامع ابن القيم','كل واحد يروح لسيارته، والسواق يتأكد إن ركابه اكتملوا.'),('الجمعة','الانطلاق من القصيم إلى الشرقية','نمشي سوا.'),('الجمعة','وقفة المغرب والعشاء','في الطريق، نصلي جمعًا.'),('الجمعة','الوصول إلى الشرقية','مكان السكن ينزل هنا قريبًا.'),('الثلاثاء، بعد الظهر','الرجعة إلى القصيم','نصلي الظهر والعصر ثم نمشي.')]
 stepsh=''.join(f'<li><span>{a}</span><h3>{b}</h3><p>{c}</p></li>' for a,b,c in steps)
 mapb=f'<a class="map" href="{e(MAP)}">افتح موقع جامع ابن القيم بالخرائط</a>' if MAP else '<p class="map off">رابط الموقع على الخرائط ينزل هنا قريبًا</p>'
-cult=''.join(f'<li><h3>{e(a)}</h3><b>{e(b)}</b><p>{e(c)}</p></li>' for a,b,c in CULTURE)
-cult=f'<ul class="cult">{cult}</ul>' if CULTURE else '<div class="frame soon"><h3>أول مسابقة تنزل قريبًا</h3><p>جهّز معلوماتك.</p></div>'
+cult=table(['اليوم','مسؤول المسابقة'],[[DAYS[d],who('المسابقة',d,-1)] for d in range(5)])
 S='<svg viewBox="0 0 64 64" aria-hidden="true">'
 IC=[S+'<path fill="#fff" d="M10 28h44v14a12 12 0 0 1-12 12H22a12 12 0 0 1-12-12z"/><path fill="#ffb23e" d="M8 20h48v7H8zM28 14h8v5h-8z"/><path fill="#fff" d="M3 31h6v7H3zM55 31h6v7h-6z"/><path fill="#9cc9c6" d="M42 28h12v14a12 12 0 0 1-12 12z"/></svg>',
 S+'<path fill="#fff" d="M22 20h20l-4 12c10 6 10 16 6 24H20c-5-8-4-18 6-24z"/><path fill="#ffb23e" d="M22 20l10-14 10 14z"/><path fill="none" stroke="#fff" stroke-width="5" d="M41 30c14-6 16 12 3 18"/><path fill="#fff" d="M24 32L6 22l3-5 18 8z"/><path fill="#9cc9c6" d="M36 32c8 6 8 16 4 24h4c4-8 4-18-6-24z"/></svg>',
@@ -80,7 +79,6 @@ td small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
 #carlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:18px;margin-top:20px}
 .car{background:#0b6e7c;color:#fff;border-radius:34px 34px 10px 10px;padding:14px 18px 18px}.car h3{text-align:center;margin-bottom:12px}
 .car ul{display:grid;grid-template-columns:1fr 1fr;gap:8px}.car li{background:#fff;color:#0b2a31;border-radius:9px 9px 4px 4px;padding:9px;text-align:center}.car small{display:block;font-size:13px;color:#43636a}.car .drv{grid-column:1/-1;background:#ffdf9e}
-.soon{text-align:center;padding:34px 16px}.soon h3{font-size:28px}.cult li{padding:16px 0;border-bottom:1px solid var(--line)}.cult p{color:var(--mute)}
 #culture{min-height:75vh}
 footer{background:var(--deep);color:#fff;text-align:center;padding:26px 16px}
 </style><script>document.documentElement.classList.add('js')</script>
@@ -99,8 +97,9 @@ function draw(){
  document.querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('me',+e.dataset.p===me));if(me<0)return;const p=D[me];
  $('hiname').textContent=p.name;
  p.todo.forEach((l,t)=>{
-  $('s'+(t+1)).textContent='عليك '+(l.length===1?'مهمة':l.length===2?'مهمتين':l.length+' مهام');
-  $('todo'+(t+1)).innerHTML='<h3>المطلوب منك</h3>'+l.map(o=>{const k='k-'+p.k+'-'+o.join('-');return `<label><input type="checkbox" data-k="${esc(k)}"${store.get(k)==='1'?' checked':''}><span><b>${esc(o[0])}</b><span>${esc(o[1])}</span></span></label>`}).join('');
+  const box=$('todo'+(t+1));box.hidden=!l.length;
+  if(t===4)$('s6').textContent=l.length?'عليك مسابقة '+l[0][1]:'مسابقة كل يوم';else $('s'+(t+1)).textContent='عليك '+(l.length===1?'مهمة':l.length===2?'مهمتين':l.length+' مهام');
+  box.innerHTML='<h3>المطلوب منك</h3>'+l.map(o=>{const k='k-'+p.k+'-'+o.join('-');return `<label><input type="checkbox" data-k="${esc(k)}"${store.get(k)==='1'?' checked':''}><span><b>${esc(o[0])}</b><span>${esc(o[1])}</span></span></label>`}).join('');
  });
 }
 function show(v){
@@ -124,7 +123,7 @@ page=head.replace('</head>',tcss+CSS)+f'''{'<p class="sample">معاينة: ال
 <section class="band dark v" id="home"><div class="frame hello"><p>حياك الله يا</p><h1 id="hiname"></h1><p>نورت الرحلة</p></div><div id="tiles">{tiles}</div><button id="out" type="button">مو أنا؟ غيّر الكنية</button></section>
 {tabs}
 <div class="v" id="tripv"><section class="band dark">{back}{ticket}</div>{mapb}</section><section class="band"><div class="in"><h2>سير الرحلة</h2><ol class="steps">{stepsh}</ol></div></section><section class="band soft"><div class="in"><h2>تقسيم السيارات</h2><div id="carlist">{cars}</div></div></section></div>
-<section class="band v" id="culture"><div class="in">{back}<h2>الثقافة</h2><p class="lead">مسابقات الرحلة.</p>{cult}</div></section>
+<section class="band v" id="culture"><div class="in">{back}<h2>الثقافة</h2><p class="lead">كل يوم مسابقة، وكل يوم شخص يجهزها ويقدمها.</p><div class="frame todo" id="todo5"></div><h3 class="allh">جدول المسابقات</h3>{cult}</div></section>
 <footer>حلقة حسان بن ثابت</footer>
 {JS}
 </body>
