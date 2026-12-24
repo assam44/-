@@ -73,13 +73,11 @@ footer{{background:var(--deep);color:#fff;text-align:center;padding:30px 16px}}
 #join{{background:var(--red);color:#fff}}#join .in{{max-width:820px}}
 #jf{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:18px}}
 #jf label b{{display:block;margin-bottom:5px}}#jf input[type=text]{{width:100%;border:0;background:#fff;color:#0b2a31;padding:0 14px;font-size:17px;min-height:50px}}
-#jf .car{{grid-column:1/-1;display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}}#car{{width:24px;height:24px;min-height:0;flex:none;margin:0;accent-color:#ffb23e}}
 #send{{grid-column:1/-1;background:var(--sun);color:#0b2a31;font-weight:600;font-size:20px;text-align:center;text-decoration:none;border-radius:8px;padding:13px}}
 #jerr{{grid-column:1/-1;color:#ffdf9e;min-height:1.6em}}
 </style>
 <section class="band" id="join"><div class="in"><h2>معنا بالسفرة؟</h2><p>{'اكتب اسمك وكنيتك، وتنفتح لك رسالة واتساب جاهزة. اضغط إرسال.' if PHONE else 'اكتب اسمك وكنيتك، وتنفتح لك رسالة واتساب جاهزة. اختر محادثة مسؤول الرحلة وأرسلها.'}</p>
 <form id="jf"><label><b>الاسم</b><input type="text" id="jname" autocomplete="name" maxlength="40"></label><label><b>الكنية</b><input type="text" id="jkunya" placeholder="أبو ..." autocomplete="off" maxlength="40"></label>
-<label class="car"><input type="checkbox" id="car">أقدر أجيب سيارتي وأسوق</label>
 <a id="send" href="{WA}">أنا معكم</a><p id="jerr" role="alert"></p></form></div></section>
 <section class="band soft"><div class="in two"><div><h2>الرسوم</h2>{fee}</div><div><h2>كيف تنضم؟</h2><ol><li>اضغط «أنا معكم» وأرسل الرسالة.</li><li>حوّل الرسوم بعد إعلانها.</li><li>ادخل الموقع بكنيتك إذا نزلت الجداول.</li></ol></div></div></section>
 <section class="band" id="soon"><div class="in"><h2>ينزل هنا قريبًا</h2><p class="lead">إذا اكتمل العدد نوزع كل شي، وتلقاه على نفس هالرابط.</p><ul>{''.join(f'<li><div><h3>{a}</h3><p>{b}</p></div><span>قريبًا</span></li>' for a,b in soon)}</ul></div></section>
@@ -88,7 +86,7 @@ footer{{background:var(--deep);color:#fff;text-align:center;padding:30px 16px}}
 {{
 const $=i=>document.getElementById(i),send=$('send'),base='https://wa.me/{PHONE}?text=';
 const val=i=>$(i).value.trim();
-const upd=()=>{{send.href=base+encodeURIComponent('أنا معكم بالسفرة\\nالاسم: '+val('jname')+'\\nالكنية: '+val('jkunya')+'\\nأجيب سيارتي وأسوق: '+($('car').checked?'نعم':'لا'))}};
+const upd=()=>{{send.href=base+encodeURIComponent('أنا معكم بالسفرة\\nالاسم: '+val('jname')+'\\nالكنية: '+val('jkunya'))}};
 const ok=()=>{{const m=!val('jname')?'jname':!val('jkunya')?'jkunya':'';$('jerr').textContent=m?(m==='jname'?'اكتب اسمك أول.':'اكتب كنيتك، لأنك بتدخل فيها الموقع بعدين.'):'';if(m)$(m).focus();return !m}};
 $('jf').addEventListener('input',()=>{{upd();$('jerr').textContent=''}});
 send.addEventListener('click',e=>{{upd();if(!ok())e.preventDefault()}});
