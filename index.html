@@ -96,21 +96,29 @@ footer{background:var(--deep);color:#fff;text-align:center;padding:30px 16px}
 #send{grid-column:1/-1;background:var(--sun);color:#0b2a31;font-weight:600;font-size:20px;text-align:center;text-decoration:none;border-radius:8px;padding:13px}
 #jerr{grid-column:1/-1;color:#ffdf9e;min-height:1.6em}
 </style>
-<section class="band" id="join"><div class="in"><h2>معنا بالسفرة؟</h2><p>اكتب اسمك وكنيتك، وتنفتح لك رسالة واتساب جاهزة. اختر محادثة مسؤول الرحلة وأرسلها.</p>
-<form id="jf"><label><b>الاسم</b><input type="text" id="jname" autocomplete="name" maxlength="40"></label><label><b>الكنية</b><input type="text" id="jkunya" placeholder="أبو ..." autocomplete="off" maxlength="40"></label>
-<a id="send" href="https://wa.me/?text=%D8%A3%D9%86%D8%A7%20%D9%85%D8%B9%D9%83%D9%85%20%D8%A8%D8%A7%D9%84%D8%B3%D9%81%D8%B1%D8%A9%0A%D8%A7%D9%84%D8%A7%D8%B3%D9%85%3A%20%0A%D8%A7%D9%84%D9%83%D9%86%D9%8A%D8%A9%3A%20">أنا معكم</a><p id="jerr" role="alert"></p></form></div></section>
-<section class="band soft"><div class="in two"><div><h2>الرسوم</h2><p class="big">قريبًا</p><p>بنعلن المبلغ هنا، وبالتحويل يتأكد مكانك.</p></div><div><h2>كيف تنضم؟</h2><ol><li>اضغط «أنا معكم» وأرسل الرسالة.</li><li>حوّل الرسوم بعد إعلانها.</li><li>ادخل الموقع بكنيتك إذا نزلت الجداول.</li></ol></div></div></section>
+<style>#join button{width:100%;font-size:20px;min-height:54px;margin-top:14px}#join button.alt{background:none;color:#fff;border:1px solid #9cc9c6;font-size:17px}#jc dl{margin:16px 0;font-size:22px}#jc dt{font-size:15px;color:#cdeae7}#jc dd{font-weight:600;margin-bottom:8px;overflow-wrap:anywhere}#jf button{grid-column:1/-1;margin:0}#join [hidden]{display:none!important}</style>
+<section class="band" id="join"><div class="in">
+<div id="ja"><h2>معنا بالسفرة؟</h2><p>اكتب اسمك وكنيتك وسجّل.</p><form id="jf"><label><b>الاسم</b><input type="text" id="jname" autocomplete="name" maxlength="40"></label><label><b>الكنية</b><input type="text" id="jkunya" placeholder="أبو ..." autocomplete="off" maxlength="40"></label><button>أنا معكم</button><p id="jerr" role="alert"></p></form></div>
+<div id="jc" hidden><h2 tabindex="-1">متأكد إنك معنا؟</h2><dl><dt>الاسم</dt><dd id="cn"></dd><dt>الكنية</dt><dd id="ck"></dd></dl><button type="button" id="yes">تأكيد، أنا معكم</button><button type="button" class="alt" id="no">رجوع وتعديل</button><p id="cerr" role="alert"></p></div>
+<div id="jd" hidden><h2 tabindex="-1" id="dn"></h2><p>وصل اسمك لمسؤول الرحلة. احفظ كنيتك، بتدخل فيها الموقع إذا نزلت الجداول.</p><button type="button" class="alt" id="again">تسجيل شخص ثاني</button></div>
+</div></section>
+<section class="band soft"><div class="in two"><div><h2>الرسوم</h2><p class="big">قريبًا</p><p>بنعلن المبلغ هنا، وبالتحويل يتأكد مكانك.</p></div><div><h2>كيف تنضم؟</h2><ol><li>اضغط «أنا معكم» ثم أكّد.</li><li>حوّل الرسوم بعد إعلانها.</li><li>ادخل الموقع بكنيتك إذا نزلت الجداول.</li></ol></div></div></section>
 <section class="band" id="soon"><div class="in"><h2>ينزل هنا قريبًا</h2><p class="lead">إذا اكتمل العدد نوزع كل شي، وتلقاه على نفس هالرابط.</p><ul><li><div><h3>جداول المهام الأربعة</h3><p>الغداء والعشاء والتسبيع، القهوة والشاهي والحلى، الصلاة والأذان، وكلمات بعد الصلاة</p></div><span>قريبًا</span></li><li><div><h3>تقسيم السيارات</h3><p>مين يركب مع مين</p></div><span>قريبًا</span></li><li><div><h3>برنامج كل يوم</h3><p>من الجمعة إلى الثلاثاء</p></div><span>قريبًا</span></li><li><div><h3>صفحتك الخاصة</h3><p>تدخل بكنيتك وتشوف المطلوب منك</p></div><span>قريبًا</span></li></ul></div></section>
 <footer>حلقة حسان بن ثابت</footer>
 <script>
 {
-const $=i=>document.getElementById(i),send=$('send'),base='https://wa.me/?text=';
-const val=i=>$(i).value.trim();
-const upd=()=>{send.href=base+encodeURIComponent('أنا معكم بالسفرة\nالاسم: '+val('jname')+'\nالكنية: '+val('jkunya'))};
-const ok=()=>{const m=!val('jname')?'jname':!val('jkunya')?'jkunya':'';$('jerr').textContent=m?(m==='jname'?'اكتب اسمك أول.':'اكتب كنيتك، لأنك بتدخل فيها الموقع بعدين.'):'';if(m)$(m).focus();return !m};
-$('jf').addEventListener('input',()=>{upd();$('jerr').textContent=''});
-send.addEventListener('click',e=>{upd();if(!ok())e.preventDefault()});
-$('jf').addEventListener('submit',e=>{e.preventDefault();upd();if(ok())send.click()});
+const $=i=>document.getElementById(i),val=i=>$(i).value.trim().replace(/\s+/g,' ');
+const URL_='https://docs.google.com/forms/d/e/1FAIpQLSeF6o8dwxQJUiNPedyQBPvBk8zSBAW5d2PznmtY3RBlWpS63g/formResponse',EN='entry.43130840',EK='entry.306637025';
+const step=i=>{['ja','jc','jd'].forEach(x=>$(x).hidden=x!==i);const h=$(i).querySelector('h2');if(i!=='ja')h.focus()};
+const done=n=>{$('dn').textContent='تم تسجيلك يا '+n;step('jd')};
+$('jf').addEventListener('submit',e=>{e.preventDefault();const m=!val('jname')?'jname':!val('jkunya')?'jkunya':'';$('jerr').textContent=m==='jname'?'اكتب اسمك أول.':m?'اكتب كنيتك، لأنك بتدخل فيها الموقع بعدين.':'';if(m)return $(m).focus();$('cn').textContent=val('jname');$('ck').textContent=val('jkunya');$('cerr').textContent='';step('jc')});
+$('no').onclick=()=>step('ja');
+$('yes').onclick=async()=>{const b=$('yes');if(b.disabled)return;b.disabled=true;b.textContent='جاري التسجيل...';
+ try{await fetch(URL_,{method:'POST',mode:'no-cors',body:new URLSearchParams({[EN]:val('jname'),[EK]:val('jkunya')})});try{localStorage.setItem('joined',val('jname'))}catch(e){}done(val('jname'))}
+ catch(e){$('cerr').textContent='ما انرسل. تأكد من النت وجرّب مرة ثانية.'}
+ b.disabled=false;b.textContent='تأكيد، أنا معكم'};
+$('again').onclick=()=>{$('jname').value=$('jkunya').value='';step('ja')};
+try{const j=localStorage.getItem('joined');if(j)done(j)}catch(e){}
 }
 </script>
 </body>

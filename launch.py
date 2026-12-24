@@ -6,7 +6,7 @@ DEST='الشرقية'
 DATE=''          # مثال: '8 يناير' (تاريخ جمعة المشية)
 DATE_BACK=''     # مثال: '12 يناير'
 PHONE=''        # اختياري: رقم المسؤول مثل 9665xxxxxxxx (بيكون ظاهر للكل). فاضي = يختار هو المحادثة
-FORM=()         # نموذج قوقل: ('معرف النموذج','entry.رقم الاسم','entry.رقم الكنية'). فاضي = رسالة واتساب
+FORM=('1FAIpQLSeF6o8dwxQJUiNPedyQBPvBk8zSBAW5d2PznmtY3RBlWpS63g','entry.43130840','entry.306637025')         # نموذج قوقل: ('معرف النموذج','entry.رقم الاسم','entry.رقم الكنية'). فاضي = رسالة واتساب
 FEE=''           # مثال: '350'
 B=os.path.dirname(os.path.abspath(__file__));URL='https://assam44.github.io/-/'
 s=open(B+'/src.html',encoding='utf8').read()
