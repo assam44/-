@@ -6,6 +6,8 @@ B=os.path.dirname(os.path.abspath(__file__))
 # كل سيارة قائمة 'الاسم|الكنية'، والسواق أول واحد
 CARS=[['شخص 1|أبو محمد','شخص 2|أبو عبدالله','شخص 3|أبو خالد','شخص 4|أبو فهد'],['شخص 5|أبو سعود','شخص 6|أبو ناصر','شخص 7|أبو صالح','شخص 8|أبو إبراهيم'],['شخص 9|أبو علي','شخص 10|أبو يوسف','شخص 11|أبو تركي','شخص 12|أبو أنس']]
 SAMPLE=True
+# المهام الشخصية اليومية: (معرف ثابت لا يتغير، الاسم). habit = عادة يكتبها الشخص بنفسه
+DAILY=[('witr','الوتر'),('fajr','سنة الفجر'),('sabah','أذكار الصباح'),('masa','أذكار المساء'),('hizb','الحزب اليومي'),('phone','ساعة بدون جوال'),('habit','عادة من صنعك'),('nawm','أذكار النوم'),('salah','أذكار الصلاة')]
 MAP=''      # رابط خرائط قوقل لجامع ابن القيم
 ALL=[x.split('|') for c in CARS for x in c];NAMES=[a for a,_ in ALL];N=len(ALL);A=assign(N);check(A)
 def norm(s):
@@ -47,6 +49,7 @@ S+'<path fill="#ffb23e" d="M18 8h28v14c0 10-6 17-14 17s-14-7-14-17z"/><path fill
 TI=[(f't{i+1}',T[i]) for i in range(4)]+[('trip','سير الرحلة'),('culture','الثقافة')]
 sub=['','','','','التجمع والسيارات','المسابقات']
 tiles=''.join(f'<button type="button" data-go="{v}">{IC[i]}<b>{n}</b><span id="s{i+1}">{sub[i]}</span></button>' for i,(v,n) in enumerate(TI))
+tiles='<button type="button" class="wide" data-go="daily">'+S+'<path fill="#fff" d="M12 8h40v50H12z"/><path fill="#ffb23e" d="M22 4h20v9H22z"/><path fill="none" stroke="#0b6e7c" stroke-width="4" d="M18 25l4 4 7-8M18 42l4 4 7-8"/><path fill="#9cc9c6" d="M34 23h13v4H34zM34 40h13v4H34z"/></svg><div><b>مهامي اليومية</b><span id="s7"></span><i class="bar"><i id="b7"></i></i></div></button>'+tiles
 CSS='''<style>
 .js .v{display:none}.js .v.on{display:block}
 .js[data-v=home] header,.js[data-v=sub] header{min-height:0}.js[data-v=home] .title,.js[data-v=sub] .title{display:none}
@@ -61,6 +64,19 @@ form{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}form input{border:2px 
 #tiles button{aspect-ratio:1;background:#0b6e7c;color:#fff;border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-weight:400}
 #tiles button:active{background:#0d8391}#tiles svg{width:min(38%,76px)}
 #tiles b{font:700 clamp(17px,4.900vw,22px)/1.3 "Reem Kufi",Tahoma,sans-serif}#tiles span{color:#ffcf80;font-size:14px;line-height:1.4}
+#tiles .wide{grid-column:1/-1;aspect-ratio:auto;flex-direction:row;justify-content:start;text-align:start;gap:18px;padding:18px 20px;border:2px solid #ffb23e}#tiles .wide svg{width:58px;flex:none}#tiles .wide div{flex:1}#tiles .wide b{display:block;font-size:23px}
+.bar{display:block;height:10px;border-radius:5px;background:#073f4c;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#ffb23e;border-radius:5px}
+#daily{min-height:75vh}#daily .top2{display:flex;justify-content:space-between;align-items:end;gap:12px}#dcount{font:700 30px/1.1 "Reem Kufi",Tahoma,sans-serif;color:var(--link);flex:none}
+#daily .bar{background:var(--line);height:14px;margin:8px 0 20px}#daily .bar i{border-radius:7px}
+#dlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px}
+#dlist label{display:flex;gap:14px;align-items:center;min-height:60px;padding:8px 16px;background:var(--soft);border-radius:10px;font-size:19px;font-weight:600;cursor:pointer}
+#dlist input[type=checkbox]{appearance:none;-webkit-appearance:none;width:32px;height:32px;min-height:0;flex:none;margin:0;border:2.5px solid #0b6e7c;border-radius:8px;background:#fff}
+#dlist input[type=checkbox]:checked{background:#0b6e7c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3.500' d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/24px no-repeat}
+#dlist label:has(:checked){background:var(--sun);color:#0b2a31}
+#hbox b{display:block}#hbox input{width:100%;border:2px solid #0b6e7c;background:#fff;color:#0b2a31;padding:0 14px;font-size:17px;margin-top:6px}#hbox{margin-top:24px;display:block}
+#dmsg{min-height:1.7em;margin-top:14px;font-weight:600;font-size:18px;color:var(--link)}
+#week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px;text-align:center;font-size:13px}#week div{background:var(--soft);border-radius:8px;padding:8px 2px}#week b{display:block;font-size:18px}#week .full{background:#0b6e7c;color:#fff}#week .now{outline:2px solid #ffb23e}
+.priv{color:var(--mute);font-size:15px;margin-top:20px}
 #out{display:block;margin:24px auto 0;background:none;color:#fff;border:1px solid #7fc4c2}
 .back{margin-bottom:20px}html:not(.js) .back,html:not(.js) .todo{display:none}
 .todo{padding:12px clamp(12px,3vw,24px)}.todo h3{color:#ffcf80}
@@ -91,7 +107,7 @@ JS='''<script>
 const D=__D__;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const V={login:['login'],home:['home'],t1:['t1'],t2:['t2'],t3:['t3'],t4:['t4'],trip:['tripv'],culture:['culture']};
+const V={daily:['daily'],login:['login'],home:['home'],t1:['t1'],t2:['t2'],t3:['t3'],t4:['t4'],trip:['tripv'],culture:['culture']};
 let me=-1;
 // الكنية: ما تفرق الهمزات والتشكيل والمسافات، ولا أبو/أبا
 const norm=s=>String(s||'').replace(/[\\u064b-\\u0652\\u0640\\s]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/^(ابو|ابا|ابي)/,'');
@@ -105,7 +121,29 @@ function draw(){
   box.innerHTML='<h3>المطلوب منك</h3>'+l.map(o=>{const k='k-'+p.k+'-'+o.join('-');return `<label><input type="checkbox" data-k="${esc(k)}"${store.get(k)==='1'?' checked':''}><span><b>${esc(o[0])}</b><span>${esc(o[1])}</span></span></label>`}).join('');
  });
 }
+// المهام اليومية: يبدأ يوم جديد الساعة 3 الفجر، فأذكار النوم بعد نص الليل تنحسب لليوم اللي قبله
+const DL=__DL__,WD=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+const dayOf=back=>{const n=new Date(Date.now()-3*36e5);return new Date(n.getFullYear(),n.getMonth(),n.getDate()-back)};
+const dk=d=>'d-'+D[me].k+'-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const got=d=>{try{const a=JSON.parse(store.get(dk(d))||'[]');return Array.isArray(a)?DL.map(x=>x[0]).filter(i=>a.includes(i)):[]}catch(e){return []}};
+const hk=()=>'habit-'+D[me].k;let shown='';
+function stats(){
+ const n=got(dayOf(0)).length,t=DL.length;
+ $('s7').textContent=n===t?'كملت يومك':'سويت '+n+' من '+t+' اليوم';$('b7').style.width=$('db').style.width=n/t*100+'%';
+ $('dcount').textContent=n+' من '+t;$('dmsg').textContent=n===t?'ما شاء الله، كملت يومك.':'';
+ $('week').innerHTML=[6,5,4,3,2,1,0].map(b=>{const d=dayOf(b),c=got(d).length;return `<div class="${c===t?'full':''}${b?'':' now'}">${b?WD[d.getDay()]:'اليوم'}<b>${c}</b></div>`}).join('');
+}
+function daily(){
+ if(me<0)return;const d=dayOf(0),g=got(d),h=store.get(hk())||'';shown=dk(d);
+ $('dlist').innerHTML=DL.map(([i,n])=>`<label><input type="checkbox" data-d="${i}"${g.includes(i)?' checked':''}><span${i==='habit'?' id="hl"':''}>${esc(i==='habit'&&h?h:n)}</span></label>`).join('');
+ if(document.activeElement!==$('hname'))$('hname').value=h;stats();
+}
+$('dlist').addEventListener('change',e=>{const i=e.target.dataset.d;if(!i)return;if(shown!==dk(dayOf(0)))return daily();const a=got(dayOf(0)).filter(x=>x!==i);if(e.target.checked)a.push(i);store.set(shown,JSON.stringify(a));stats()});
+$('hname').addEventListener('input',e=>{const v=e.target.value.trim();store.set(hk(),v);$('hl').textContent=v||DL.find(x=>x[0]==='habit')[1]});
+const fresh=()=>{if(me>=0&&shown!==dk(dayOf(0)))daily()};
+setInterval(fresh,30000);document.addEventListener('visibilitychange',fresh);
 function show(v){
+ daily();
  if(me<0)v='login';else if(!V[v]||v==='login')v='home';
  document.documentElement.dataset.v=v==='login'||v==='home'?v:'sub';
  document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',V[v].includes(e.id)));scrollTo(0,0);
@@ -120,19 +158,22 @@ addEventListener('hashchange',route);me=find(store.get('kunya'));draw();route();
 const hot=window.claude&&window.claude.hot;
 if(hot){hot.snapshot&&hot.snapshot(()=>({u:$('traveller').value}));hot.ready&&hot.ready(d=>{if(d&&d.u)$('traveller').value=d.u})}
 }
-</script>'''.replace('__D__',json.dumps(data,ensure_ascii=False).replace('<','\\u003c'))
+</script>'''.replace('__DL__',json.dumps(DAILY,ensure_ascii=False)).replace('__D__',json.dumps(data,ensure_ascii=False).replace('<','\\u003c'))
 page=head.replace('</head>',tcss+CSS)+f'''{'<p class="sample">معاينة: الأسماء والكنى والعدد أمثلة.</p>' if SAMPLE else ''}
 <section class="band dark v" id="login"><div class="in"><h2>وش كنيتك؟</h2><p>اكتبها عشان تدخل.</p><form id="lf"><input id="traveller" aria-label="الكنية" placeholder="أبو ..." autocomplete="off"><button>دخول</button></form><p id="err" role="alert"></p></div></section>
 <section class="band dark v" id="home"><div class="frame hello"><p>حياك الله يا</p><h1 id="hiname"></h1><p>نورت الرحلة</p></div><div id="tiles">{tiles}</div><button id="out" type="button">مو أنا؟ غيّر الكنية</button></section>
 {tabs}
 <div class="v" id="tripv"><section class="band dark">{back}{ticket}</div>{mapb}</section><section class="band"><div class="in"><h2>سير الرحلة</h2><ol class="steps">{stepsh}</ol></div></section><section class="band soft"><div class="in"><h2>تقسيم السيارات</h2><div id="carlist">{cars}</div></div></section></div>
 <section class="band v" id="culture"><div class="in">{back}<h2>الثقافة</h2><p class="lead">كل يوم مسابقة، وكل يوم شخص يجهزها ويقدمها.</p><div class="frame todo" id="todo5"></div><h3 class="allh">جدول المسابقات</h3>{cult}</div></section>
+<section class="band v" id="daily"><div class="in">{back}<div class="top2"><h2>مهامي اليومية</h2><span id="dcount"></span></div><div class="bar"><i id="db"></i></div><div id="dlist"></div><p id="dmsg" role="status"></p>
+<label id="hbox"><b>وش العادة اللي بتلتزم فيها؟</b><input type="text" id="hname" maxlength="50" placeholder="مثال: أقرأ 5 صفحات" autocomplete="off"></label>
+<h3 class="allh">آخر 7 أيام</h3><div id="week"></div><p class="priv">تتجدد كل يوم الساعة 3 الفجر. محفوظة في جوالك أنت، وما يشوفها غيرك.</p></div></section>
 <footer><div class="fee"><span>رسوم الرحلة</span><b>{fee}</b></div>حلقة حسان بن ثابت</footer>
 {JS}
 </body>
 </html>
 '''
-page=re.sub(r'(<meta name="claude:search" content=")[^"]*',r'\1Arabic group-trip website for a study circle. Each traveller types their kunya nickname, gets a large welcome by name, then six big squares: four duty rosters (meals and washing-up, coffee and sweets, prayer and adhan, short talks), the trip route with car groups, and a culture page for contests. Each roster frames the traveller\'s own duties above the full table. Gulf-coast teal and sand look. Also: trip rota, duty roster.',page)
+page=re.sub(r'(<meta name="claude:search" content=")[^"]*',r'\1Arabic group-trip website for a study circle. Each traveller types their kunya nickname, gets a large welcome by name, then a personal daily habit checklist that renews each day and six big squares: four duty rosters (meals and washing-up, coffee and sweets, prayer and adhan, short talks), the trip route with car groups, and a culture page for contests. Each roster frames the traveller\'s own duties above the full table. Gulf-coast teal and sand look. Also: trip rota, duty roster.',page)
 open(B+'/full.html','w',encoding='utf8').write(page)
 with P() as p:
     b=p.chromium.launch();g=b.new_page(viewport={'width':390,'height':844});g.on('pageerror',lambda x:print('ERR',x));U='file://'+B+'/full.html'
@@ -144,5 +185,18 @@ with P() as p:
         for i,v in enumerate(('t1','t3','trip','culture','t2','t4')):
             g.click(f'[data-go={v}]:visible');g.wait_for_timeout(120);g.screenshot(path=f'/tmp/{3+i}.png',full_page=True);assert g.evaluate('document.documentElement.scrollWidth')<=390;assert not g.is_visible('.fee');g.click('.back:visible');g.wait_for_timeout(120)
         assert g.is_visible('.fee')
+        from datetime import datetime as DT
+        C=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Riyadh');q=C.new_page();q.on('pageerror',lambda x:print('ERR',x))
+        q.clock.install(time=DT.fromisoformat('2027-01-09T22:00:00+03:00'));q.goto(U,wait_until='domcontentloaded')
+        q.fill('#traveller',t[1]);q.click('#lf button');q.click('[data-go=daily]')
+        for i in('witr','fajr','sabah'):q.check(f'[data-d={i}]')
+        q.fill('#hname','أقرأ 5 صفحات');assert q.inner_text('#hl')=='أقرأ 5 صفحات' and q.inner_text('#dcount')=='3 من 9'
+        q.clock.fast_forward('03:30:00');q.check('[data-d=nawm]');assert q.inner_text('#dcount')=='4 من 9'   # 1:30 بعد نص الليل: نفس اليوم
+        q.reload(wait_until='domcontentloaded');assert q.locator('#dlist :checked').count()==4;q.screenshot(path='/tmp/20.png',full_page=True)
+        q.click('.back:visible');q.screenshot(path='/tmp/21.png',full_page=True);q.click('[data-go=daily]')
+        q.clock.fast_forward('02:00:00');assert q.inner_text('#dcount')=='0 من 9' and q.inner_text('#hl')=='أقرأ 5 صفحات'  # 3:30: يوم جديد
+        assert q.locator('#week b').nth(5).inner_text()=='4'
+        for x in q.locator('#dlist input').all():x.check()
+        assert q.inner_text('#dmsg');assert q.evaluate('document.documentElement.scrollWidth')<=390;print('daily ok')
         g.click('#out');g.wait_for_timeout(120);assert g.is_visible('#login')
 print('OK',N)
