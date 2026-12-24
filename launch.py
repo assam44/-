@@ -25,7 +25,7 @@ html=f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>رحلة حلقة حسان بن ثابت</title>
-<meta name="claude:search" content="Arabic announcement page for a study circle's group trip from Qassim to the Eastern Province. Shows a boarding-pass style ticket with the meeting point, Friday departure and Tuesday return, the fee, how to join, and what will be revealed soon, plus a short form that opens a ready WhatsApp message to confirm joining. Gulf-coast illustration in teal and sand. Also: trip invitation, group travel launch page.">
+<meta name="claude:search" content="Arabic announcement page for a study circle's group trip from Qassim to the Eastern Province. Shows a boarding-pass style ticket with the meeting point, Friday departure and Tuesday return, the fee, how to join, and what will be revealed soon, plus a short sign-up form with a confirmation step. Gulf-coast illustration in teal and sand. Also: trip invitation, group travel launch page.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{desc}">
