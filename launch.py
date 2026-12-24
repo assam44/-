@@ -6,6 +6,7 @@ DEST='الشرقية'
 DATE=''          # مثال: '8 يناير' (تاريخ جمعة المشية)
 DATE_BACK=''     # مثال: '12 يناير'
 PHONE=''        # اختياري: رقم المسؤول مثل 9665xxxxxxxx (بيكون ظاهر للكل). فاضي = يختار هو المحادثة
+FORM=()         # نموذج قوقل: ('معرف النموذج','entry.رقم الاسم','entry.رقم الكنية'). فاضي = رسالة واتساب
 FEE=''           # مثال: '350'
 B=os.path.dirname(os.path.abspath(__file__));URL='https://assam44.github.io/-/'
 s=open(B+'/src.html',encoding='utf8').read()
@@ -96,6 +97,32 @@ $('jf').addEventListener('submit',e=>{{e.preventDefault();upd();if(ok())send.cli
 </body>
 </html>
 '''
+if FORM:
+    a=html.index('<section class="band" id="join">');b=html.index('</section>',a)
+    html=html[:a]+'''<style>#join button{width:100%;font-size:20px;min-height:54px;margin-top:14px}#join button.alt{background:none;color:#fff;border:1px solid #9cc9c6;font-size:17px}#jc dl{margin:16px 0;font-size:22px}#jc dt{font-size:15px;color:#cdeae7}#jc dd{font-weight:600;margin-bottom:8px;overflow-wrap:anywhere}#jf button{grid-column:1/-1;margin:0}#join [hidden]{display:none!important}</style>
+<section class="band" id="join"><div class="in">
+<div id="ja"><h2>معنا بالسفرة؟</h2><p>اكتب اسمك وكنيتك وسجّل.</p><form id="jf"><label><b>الاسم</b><input type="text" id="jname" autocomplete="name" maxlength="40"></label><label><b>الكنية</b><input type="text" id="jkunya" placeholder="أبو ..." autocomplete="off" maxlength="40"></label><button>أنا معكم</button><p id="jerr" role="alert"></p></form></div>
+<div id="jc" hidden><h2 tabindex="-1">متأكد إنك معنا؟</h2><dl><dt>الاسم</dt><dd id="cn"></dd><dt>الكنية</dt><dd id="ck"></dd></dl><button type="button" id="yes">تأكيد، أنا معكم</button><button type="button" class="alt" id="no">رجوع وتعديل</button><p id="cerr" role="alert"></p></div>
+<div id="jd" hidden><h2 tabindex="-1" id="dn"></h2><p>وصل اسمك لمسؤول الرحلة. احفظ كنيتك، بتدخل فيها الموقع إذا نزلت الجداول.</p><button type="button" class="alt" id="again">تسجيل شخص ثاني</button></div>
+</div>'''+html[b:]
+    a=html.index('<script>');b=html.index('</script>',a)
+    html=html[:a]+'''<script>
+{
+const $=i=>document.getElementById(i),val=i=>$(i).value.trim().replace(/\\s+/g,' ');
+const URL_='https://docs.google.com/forms/d/e/%s/formResponse',EN='%s',EK='%s';
+const step=i=>{['ja','jc','jd'].forEach(x=>$(x).hidden=x!==i);const h=$(i).querySelector('h2');if(i!=='ja')h.focus()};
+const done=n=>{$('dn').textContent='تم تسجيلك يا '+n;step('jd')};
+$('jf').addEventListener('submit',e=>{e.preventDefault();const m=!val('jname')?'jname':!val('jkunya')?'jkunya':'';$('jerr').textContent=m==='jname'?'اكتب اسمك أول.':m?'اكتب كنيتك، لأنك بتدخل فيها الموقع بعدين.':'';if(m)return $(m).focus();$('cn').textContent=val('jname');$('ck').textContent=val('jkunya');$('cerr').textContent='';step('jc')});
+$('no').onclick=()=>step('ja');
+$('yes').onclick=async()=>{const b=$('yes');if(b.disabled)return;b.disabled=true;b.textContent='جاري التسجيل...';
+ try{await fetch(URL_,{method:'POST',mode:'no-cors',body:new URLSearchParams({[EN]:val('jname'),[EK]:val('jkunya')})});try{localStorage.setItem('joined',val('jname'))}catch(e){}done(val('jname'))}
+ catch(e){$('cerr').textContent='ما انرسل. تأكد من النت وجرّب مرة ثانية.'}
+ b.disabled=false;b.textContent='تأكيد، أنا معكم'};
+$('again').onclick=()=>{$('jname').value=$('jkunya').value='';step('ja')};
+try{const j=localStorage.getItem('joined');if(j)done(j)}catch(e){}
+}
+'''%FORM+html[b:]
+    html=html.replace('اضغط «أنا معكم» وأرسل الرسالة.','اضغط «أنا معكم» ثم أكّد.')
 open(B+'/launch.html','w',encoding='utf8').write(html);open(B+'/index.html','w',encoding='utf8').write(html)
 with P() as p:
     b=p.chromium.launch();F='file://'+B+'/index.html'
