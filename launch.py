@@ -28,6 +28,7 @@ html=f'''<!DOCTYPE html>
 <meta name="claude:search" content="Arabic announcement page for a study circle's group trip from Qassim to the Eastern Province. Shows a boarding-pass style ticket with the meeting point, Friday departure and Tuesday return, the fee, how to join, and what will be revealed soon, plus a short sign-up form with a confirmation step. Gulf-coast illustration in teal and sand. Also: trip invitation, group travel launch page.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="رحلة حسان"><meta name="theme-color" content="#073f4c">
 <meta name="description" content="{desc}">
 <meta property="og:title" content="رحلة حلقة حسان بن ثابت"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{URL}"><meta property="og:image" content="{URL}cover.jpg">
 {fonts}
@@ -82,7 +83,9 @@ footer{{background:var(--deep);color:#fff;text-align:center;padding:30px 16px}}
 <a id="send" href="{WA}">أنا معكم</a><p id="jerr" role="alert"></p></form></div></section>
 <section class="band soft"><div class="in two"><div><h2>الرسوم</h2>{fee}</div><div><h2>كيف تنضم؟</h2><ol><li>اضغط «أنا معكم» وأرسل الرسالة.</li><li>حوّل الرسوم بعد إعلانها.</li><li>ادخل الموقع بكنيتك إذا نزلت الجداول.</li></ol></div></div></section>
 <section class="band" id="soon"><div class="in"><h2>ينزل هنا قريبًا</h2><p class="lead">إذا اكتمل العدد نوزع كل شي، وتلقاه على نفس هالرابط.</p><ul>{''.join(f'<li><div><h3>{a}</h3><p>{b}</p></div><span>قريبًا</span></li>' for a,b in soon)}</ul></div></section>
+<div id="notify" hidden></div>
 <footer>حلقة حسان بن ثابت</footer>
+<script src="notify.js" defer></script>
 <script>
 {{
 const $=i=>document.getElementById(i),send=$('send'),base='https://wa.me/{PHONE}?text=';
