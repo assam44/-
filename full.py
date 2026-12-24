@@ -32,6 +32,7 @@ L=open(B+'/launch.html',encoding='utf8').read()
 head=L[:L.index('<section class="band" id="trip">')]
 ticket=re.search(r'<div class="ticket">.*?</div>\n</div></section>',L,re.S)[0][:-len('</div></section>')]
 tcss=re.search(r'<style>\s*#trip\{.*?</style>',L,re.S)[0]
+fee=re.search(r'<p class="big">(.*?)</p>',L)[1]  # نفس قيمة FEE في launch.py
 steps=[('الجمعة، بعد صلاة الجمعة','التجمع عند جامع ابن القيم','كل واحد يروح لسيارته، والسواق يتأكد إن ركابه اكتملوا.'),('الجمعة','الانطلاق من القصيم إلى الشرقية','نمشي سوا.'),('الجمعة','وقفة المغرب والعشاء','في الطريق، نصلي جمعًا.'),('الجمعة','الوصول إلى الشرقية','مكان السكن ينزل هنا قريبًا.'),('الثلاثاء، بعد الظهر','الرجعة إلى القصيم','نصلي الظهر والعصر ثم نمشي.')]
 stepsh=''.join(f'<li><span>{a}</span><h3>{b}</h3><p>{c}</p></li>' for a,b,c in steps)
 mapb=f'<a class="map" href="{e(MAP)}">افتح موقع جامع ابن القيم بالخرائط</a>' if MAP else '<p class="map off">رابط الموقع على الخرائط ينزل هنا قريبًا</p>'
@@ -80,7 +81,8 @@ td small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
 .car{background:#0b6e7c;color:#fff;border-radius:34px 34px 10px 10px;padding:14px 18px 18px}.car h3{text-align:center;margin-bottom:12px}
 .car ul{display:grid;grid-template-columns:1fr 1fr;gap:8px}.car li{background:#fff;color:#0b2a31;border-radius:9px 9px 4px 4px;padding:9px;text-align:center}.car small{display:block;font-size:13px;color:#43636a}.car .drv{grid-column:1/-1;background:#ffdf9e}
 #culture{min-height:75vh}
-footer{background:var(--deep);color:#fff;text-align:center;padding:26px 16px}
+footer{background:var(--deep);color:#fff;text-align:center;padding:0 0 26px}
+.fee{background:var(--sun);color:#0b2a31;display:flex;justify-content:center;align-items:baseline;gap:14px;padding:14px 16px;margin-bottom:24px;font-size:17px}.fee b{font:700 28px/1.3 "Reem Kufi",Tahoma,sans-serif}.fee small{font-size:16px}
 </style><script>document.documentElement.classList.add('js')</script>
 </head>'''
 JS='''<script>
@@ -124,7 +126,7 @@ page=head.replace('</head>',tcss+CSS)+f'''{'<p class="sample">معاينة: ال
 {tabs}
 <div class="v" id="tripv"><section class="band dark">{back}{ticket}</div>{mapb}</section><section class="band"><div class="in"><h2>سير الرحلة</h2><ol class="steps">{stepsh}</ol></div></section><section class="band soft"><div class="in"><h2>تقسيم السيارات</h2><div id="carlist">{cars}</div></div></section></div>
 <section class="band v" id="culture"><div class="in">{back}<h2>الثقافة</h2><p class="lead">كل يوم مسابقة، وكل يوم شخص يجهزها ويقدمها.</p><div class="frame todo" id="todo5"></div><h3 class="allh">جدول المسابقات</h3>{cult}</div></section>
-<footer>حلقة حسان بن ثابت</footer>
+<footer><div class="fee"><span>رسوم الرحلة</span><b>{fee}</b></div>حلقة حسان بن ثابت</footer>
 {JS}
 </body>
 </html>
