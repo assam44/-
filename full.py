@@ -83,6 +83,7 @@ td small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
 #culture{min-height:75vh}
 footer{background:var(--deep);color:#fff;text-align:center;padding:0 0 26px}
 .fee{background:var(--sun);color:#0b2a31;display:flex;justify-content:center;align-items:baseline;gap:14px;padding:14px 16px;margin-bottom:24px;font-size:17px}.fee b{font:700 28px/1.3 "Reem Kufi",Tahoma,sans-serif}.fee small{font-size:16px}
+.js:not([data-v=home]) .fee{display:none}
 </style><script>document.documentElement.classList.add('js')</script>
 </head>'''
 JS='''<script>
@@ -141,6 +142,7 @@ with P() as p:
         g.fill('#traveller',t[1].replace('أ','ا')+' ');g.click('#lf button');g.wait_for_timeout(150);assert g.inner_text('#hiname')==t[0]
         g.screenshot(path='/tmp/2.png',full_page=True)
         for i,v in enumerate(('t1','t3','trip','culture','t2','t4')):
-            g.click(f'[data-go={v}]:visible');g.wait_for_timeout(120);g.screenshot(path=f'/tmp/{3+i}.png',full_page=True);assert g.evaluate('document.documentElement.scrollWidth')<=390;g.click('.back:visible');g.wait_for_timeout(120)
+            g.click(f'[data-go={v}]:visible');g.wait_for_timeout(120);g.screenshot(path=f'/tmp/{3+i}.png',full_page=True);assert g.evaluate('document.documentElement.scrollWidth')<=390;assert not g.is_visible('.fee');g.click('.back:visible');g.wait_for_timeout(120)
+        assert g.is_visible('.fee')
         g.click('#out');g.wait_for_timeout(120);assert g.is_visible('#login')
 print('OK',N)
