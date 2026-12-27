@@ -20,12 +20,12 @@ desc=f'من القصيم إلى {DEST}. المشية بعد صلاة الجمع�
 soon=[('جداول المهام الأربعة','الغداء والعشاء والتسبيع، القهوة والشاهي والحلى، الصلاة والأذان، وكلمات بعد الصلاة'),('تقسيم السيارات','مين يركب مع مين'),('برنامج كل يوم','من الجمعة إلى الثلاثاء'),('صفحتك الخاصة','تدخل بكنيتك وتشوف المطلوب منك')]
 # واجهة التدشين: أربعة مربعات، كل مربع يفتح قسمه تحته
 PROGRAM=[('كلمات بعد الصلاة','كل وقفة صلاة وبعدها كلمة قصيرة من واحد منا.'),('مسابقة يومية','كل يوم مسابقة، يجهزها ويقدمها واحد من الشباب.'),('مهام يومية شخصية','الوتر والأذكار والحزب اليومي وغيرها، تتابعها بنفسك كل يوم.')]
-GOALS=[('الإيماني',['الأذكار والمحافظة عليها','مجاهدة النفس']),('العلمي',['عدم التساهل بالحلف']),('القيمي',['الانضباط بالوقت'])]
+GOALS=['الأذكار والمحافظة عليها','مجاهدة النفس','عدم التساهل بالحلف','الانضباط بالوقت']
 NEEDS=[('شنطة ملابس','تكفيك من الجمعة إلى الثلاثاء.'),('ملابس شتوية','خذ حذرك من البرد.'),('قميص نوم','')]
 li=lambda L:''.join(f'<li><h3>{a}</h3>'+(f'<p>{b}</p>' if b else '')+'</li>' for a,b in L)
 V='<svg viewBox="0 0 64 64" aria-hidden="true">'
 FR=[('program','الفقرات',V+'<path fill="#fff" d="M8 12h48v44H8z"/><path fill="#ffb23e" d="M8 12h48v12H8zM17 5h6v12h-6zM41 5h6v12h-6z"/><path fill="#0b6e7c" d="M16 31h8v7h-8zM28 31h8v7h-8zM40 31h8v7h-8zM16 43h8v7h-8zM28 43h8v7h-8z"/></svg>',f'<ul class="ls">{li(PROGRAM)}</ul>'),
-('goals','الأهداف',V+'<circle cx="30" cy="34" r="25" fill="#fff"/><circle cx="30" cy="34" r="17" fill="#0b6e7c"/><circle cx="30" cy="34" r="9" fill="#fff"/><path stroke="#ffb23e" stroke-width="4" d="M30 34L52 12"/><path fill="#ffb23e" d="M48 6l2 8 8 2 5-6-7-2-2-7z"/></svg>','<div class="gl">'+''.join(f'<div><h3>{a}</h3><ul>'+''.join(f'<li>{x}</li>' for x in b)+'</ul></div>' for a,b in GOALS)+'</div>'),
+('goals','الأهداف',V+'<circle cx="30" cy="34" r="25" fill="#fff"/><circle cx="30" cy="34" r="17" fill="#0b6e7c"/><circle cx="30" cy="34" r="9" fill="#fff"/><path stroke="#ffb23e" stroke-width="4" d="M30 34L52 12"/><path fill="#ffb23e" d="M48 6l2 8 8 2 5-6-7-2-2-7z"/></svg>','<ul class="ls">'+li([(g,'') for g in GOALS])+'</ul>'),
 ('needs','المتطلبات',V+'<path fill="none" stroke="#ffb23e" stroke-width="5" d="M23 18V8h18v10"/><path fill="#fff" d="M8 17h48v38H8z"/><path fill="#9cc9c6" d="M16 17h6v38h-6zM42 17h6v38h-6z"/><path fill="#ffb23e" d="M27 31h10v8H27z"/></svg>',f'<ul class="ls">{li(NEEDS)}</ul>'),
 ('budget','الميزانية',V+'<path fill="#fff" d="M6 16h46v40H6z"/><path fill="#9cc9c6" d="M6 16l36-9v9z"/><path fill="#ffb23e" d="M38 29h20v14H38z"/><circle cx="46" cy="36" r="3" fill="#0b2a31"/></svg>',fee)]
 front='''<style>
@@ -37,7 +37,6 @@ front='''<style>
 .pn{background:#fff;color:#0b2a31;border-radius:16px;padding:22px clamp(18px,5vw,34px);margin-top:16px;scroll-margin-top:12px}.js .pn:not(.on){display:none}
 .pn h2{font-size:28px}.pn p{color:#43636a}.pn .big{color:#0b6e7c}
 .ls>li{padding:12px 0;border-bottom:1px solid #d5dccb}.ls>li:last-child{border:0;padding-bottom:0}
-.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:18px;margin-top:10px}.gl h3{color:#0b6e7c;border-bottom:2px solid #ffb23e;padding-bottom:4px}.gl li{padding:6px 0;font-size:18px}
 </style><script>document.documentElement.classList.add('js')</script>
 <section class="band" id="front"><div class="in"><div id="tabs" role="tablist" aria-label="أقسام الرحلة">'''+''.join(f'<button type="button" role="tab" id="b-{i}" aria-controls="p-{i}" aria-selected="{str(not k).lower()}">{c}{n}</button>' for k,(i,n,c,_) in enumerate(FR))+'</div>'+''.join(f'<div class="pn{"" if k else " on"}" id="p-{i}" role="tabpanel" aria-labelledby="b-{i}"><h2>{n}</h2>{b}</div>' for k,(i,n,_,b) in enumerate(FR))+'''</div></section>
 '''
