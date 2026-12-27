@@ -31,6 +31,7 @@ cars=''.join(f'<div class="car"><h3>سيارة {i+1}</h3><ul>'+''.join(f'<li cla
 def when(x):return DAYS[x[1]]+('، '+STOPS[x[2]] if x[2]>=0 else '')
 data=[{'name':NAMES[i],'k':K[i],'todo':[[[x[0],when(x)] for x in sorted(A[i],key=lambda x:(x[1],x[2])) if x[3]==t] for t in range(5)]} for i in range(N)]
 L=open(B+'/launch.html',encoding='utf8').read()
+i,j=L.index('<style>\n#front'),L.index('<style>\n#trip');L=L[:i]+L[j:]+L[i:j]  # أقسام التدشين ما تدخل هنا
 head=L[:L.index('<section class="band" id="trip">')]
 ticket=re.search(r'<div class="ticket">.*?</div>\n</div></section>',L,re.S)[0][:-len('</div></section>')]
 tcss=re.search(r'<style>\s*#trip\{.*?</style>',L,re.S)[0]

@@ -7,7 +7,7 @@ DATE=''          # مثال: '8 يناير' (تاريخ جمعة المشية)
 DATE_BACK=''     # مثال: '12 يناير'
 PHONE=''        # اختياري: رقم المسؤول مثل 9665xxxxxxxx (بيكون ظاهر للكل). فاضي = يختار هو المحادثة
 FORM=('1FAIpQLSeF6o8dwxQJUiNPedyQBPvBk8zSBAW5d2PznmtY3RBlWpS63g','entry.43130840','entry.306637025')         # نموذج قوقل: ('معرف النموذج','entry.رقم الاسم','entry.رقم الكنية'). فاضي = رسالة واتساب
-FEE=''           # مثال: '350'
+FEE='600'           # مثال: '350'
 B=os.path.dirname(os.path.abspath(__file__));URL='https://assam44.github.io/-/'
 s=open(B+'/src.html',encoding='utf8').read()
 css=re.search(r'<style>(.*?)</style>',s,re.S)[1]
@@ -15,9 +15,38 @@ hcss=re.search(r'<style>\s*header\{.*?</style>',s,re.S)[0]
 svg=re.search(r'<svg viewBox="0 0 1200 640".*?</svg>',s,re.S)[0]
 fonts=re.search(r'<link rel="stylesheet"[^>]*>',s)[0]
 img=lambda n:'data:image/webp;base64,'+base64.b64encode(open(f'{B}/{n}.webp','rb').read()).decode()
-fee=f'<p class="big">{FEE} <small>ريال للشخص</small></p><p>حوّلها لمسؤول الرحلة عشان يتأكد مكانك.</p>' if FEE else '<p class="big">قريبًا</p><p>بنعلن المبلغ هنا، وبالتحويل يتأكد مكانك.</p>'
+fee=f'<p class="big">{FEE} <small>ريال</small></p><p>حوّلها لمسؤول الرحلة عشان يتأكد مكانك.</p>' if FEE else '<p class="big">قريبًا</p><p>بنعلن المبلغ هنا، وبالتحويل يتأكد مكانك.</p>'
 desc=f'من القصيم إلى {DEST}. المشية بعد صلاة الجمعة والرجعة الثلاثاء بعد الظهر.'
 soon=[('جداول المهام الأربعة','الغداء والعشاء والتسبيع، القهوة والشاهي والحلى، الصلاة والأذان، وكلمات بعد الصلاة'),('تقسيم السيارات','مين يركب مع مين'),('برنامج كل يوم','من الجمعة إلى الثلاثاء'),('صفحتك الخاصة','تدخل بكنيتك وتشوف المطلوب منك')]
+# واجهة التدشين: أربعة مربعات، كل مربع يفتح قسمه تحته
+PROGRAM=[('كلمات بعد الصلاة','كل وقفة صلاة وبعدها كلمة قصيرة من واحد منا.'),('مسابقة يومية','كل يوم مسابقة، يجهزها ويقدمها واحد من الشباب.'),('مهام يومية شخصية','الوتر والأذكار والحزب اليومي وغيرها، تتابعها بنفسك كل يوم.')]
+GOALS=[('الإيماني',['الأذكار والمحافظة عليها','مجاهدة النفس']),('العلمي',['عدم التساهل بالحلف']),('القيمي',['الانضباط بالوقت'])]
+NEEDS=[('شنطة ملابس','تكفيك من الجمعة إلى الثلاثاء.'),('ملابس شتوية','خذ حذرك من البرد.'),('قميص نوم','')]
+li=lambda L:''.join(f'<li><h3>{a}</h3>'+(f'<p>{b}</p>' if b else '')+'</li>' for a,b in L)
+V='<svg viewBox="0 0 64 64" aria-hidden="true">'
+FR=[('program','الفقرات',V+'<path fill="#fff" d="M8 12h48v44H8z"/><path fill="#ffb23e" d="M8 12h48v12H8zM17 5h6v12h-6zM41 5h6v12h-6z"/><path fill="#0b6e7c" d="M16 31h8v7h-8zM28 31h8v7h-8zM40 31h8v7h-8zM16 43h8v7h-8zM28 43h8v7h-8z"/></svg>',f'<ul class="ls">{li(PROGRAM)}</ul>'),
+('goals','الأهداف',V+'<circle cx="30" cy="34" r="25" fill="#fff"/><circle cx="30" cy="34" r="17" fill="#0b6e7c"/><circle cx="30" cy="34" r="9" fill="#fff"/><path stroke="#ffb23e" stroke-width="4" d="M30 34L52 12"/><path fill="#ffb23e" d="M48 6l2 8 8 2 5-6-7-2-2-7z"/></svg>','<div class="gl">'+''.join(f'<div><h3>{a}</h3><ul>'+''.join(f'<li>{x}</li>' for x in b)+'</ul></div>' for a,b in GOALS)+'</div>'),
+('needs','المتطلبات',V+'<path fill="none" stroke="#ffb23e" stroke-width="5" d="M23 18V8h18v10"/><path fill="#fff" d="M8 17h48v38H8z"/><path fill="#9cc9c6" d="M16 17h6v38h-6zM42 17h6v38h-6z"/><path fill="#ffb23e" d="M27 31h10v8H27z"/></svg>',f'<ul class="ls">{li(NEEDS)}</ul>'),
+('budget','الميزانية',V+'<path fill="#fff" d="M6 16h46v40H6z"/><path fill="#9cc9c6" d="M6 16l36-9v9z"/><path fill="#ffb23e" d="M38 29h20v14H38z"/><circle cx="46" cy="36" r="3" fill="#0b2a31"/></svg>',fee)]
+front='''<style>
+#front{background:var(--deep);color:#fff}#front .in{max-width:820px}
+#tabs{display:none}.js #tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(min-width:700px){.js #tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#tabs button{aspect-ratio:1.15;background:#0b6e7c;color:#fff;border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:700 21px/1.3 "Reem Kufi",Tahoma,sans-serif;border:3px solid transparent}
+#tabs svg{width:min(38%,64px)}#tabs button[aria-selected=true]{border-color:#ffb23e}
+.pn{background:#fff;color:#0b2a31;border-radius:16px;padding:22px clamp(18px,5vw,34px);margin-top:16px;scroll-margin-top:12px}.js .pn:not(.on){display:none}
+.pn h2{font-size:28px}.pn p{color:#43636a}.pn .big{color:#0b6e7c}
+.ls>li{padding:12px 0;border-bottom:1px solid #d5dccb}.ls>li:last-child{border:0;padding-bottom:0}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:18px;margin-top:10px}.gl h3{color:#0b6e7c;border-bottom:2px solid #ffb23e;padding-bottom:4px}.gl li{padding:6px 0;font-size:18px}
+</style><script>document.documentElement.classList.add('js')</script>
+<section class="band" id="front"><div class="in"><div id="tabs" role="tablist" aria-label="أقسام الرحلة">'''+''.join(f'<button type="button" role="tab" id="b-{i}" aria-controls="p-{i}" aria-selected="{str(not k).lower()}">{c}{n}</button>' for k,(i,n,c,_) in enumerate(FR))+'</div>'+''.join(f'<div class="pn{"" if k else " on"}" id="p-{i}" role="tabpanel" aria-labelledby="b-{i}"><h2>{n}</h2>{b}</div>' for k,(i,n,_,b) in enumerate(FR))+'''</div></section>
+'''
+TABS='''<script>
+{
+const T=[...document.querySelectorAll('#tabs button')];
+T.forEach(t=>t.addEventListener('click',()=>{T.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);document.getElementById(x.getAttribute('aria-controls')).classList.toggle('on',on)});document.getElementById(t.getAttribute('aria-controls')).scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}));
+}
+</script>'''
 from urllib.parse import quote
 WA='https://wa.me/'+PHONE+'?text='+quote('أنا معكم بالسفرة\nالاسم: \nالكنية: ')
 html=f'''<!DOCTYPE html>
@@ -25,7 +54,7 @@ html=f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>رحلة حلقة حسان بن ثابت</title>
-<meta name="claude:search" content="Arabic announcement page for a study circle's group trip from Qassim to the Eastern Province. Shows a boarding-pass style ticket with the meeting point, Friday departure and Tuesday return, the fee, how to join, and what will be revealed soon, plus a short sign-up form with a confirmation step. Gulf-coast illustration in teal and sand. Also: trip invitation, group travel launch page.">
+<meta name="claude:search" content="Arabic announcement page for a study circle's group trip from Qassim to the Eastern Province. Shows a boarding-pass style ticket with the meeting point, Friday departure and Tuesday return, a sign-up form, and four squares that open the program, goals, packing list and budget; also how to join and what will be revealed soon, plus a short sign-up form with a confirmation step. Gulf-coast illustration in teal and sand. Also: trip invitation, group travel launch page.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="رحلة حسان"><meta name="theme-color" content="#073f4c">
@@ -48,7 +77,7 @@ header{{min-height:640px;background:#0a5f70}}header>svg{{top:auto;bottom:0;heigh
 <div class="top"><img src="{img('logo-hassan')}" width="400" height="567" alt="حلقة حسان بن ثابت رضي الله عنه"><img src="{img('logo-aimmah')}" width="355" height="500" alt="أئمة"></div>
 <div class="frame title"><h1>{NAME}</h1><p>من القصيم إلى {DEST}</p></div>
 </header>
-<style>
+{front}<style>
 #trip{{background:var(--deep)}}
 .ticket{{background:#fff;color:#0b2a31;border-radius:14px;max-width:820px;margin:auto;overflow:hidden}}
 .way{{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding:24px clamp(18px,5vw,44px);background:#ffb23e}}
@@ -60,8 +89,8 @@ header{{min-height:640px;background:#0a5f70}}header>svg{{top:auto;bottom:0;heigh
 .meet{{border-top:2px dashed #9cc9c6;padding:18px clamp(18px,5vw,44px) 22px}}.meet b{{display:block;font-size:19px}}
 .two{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:36px}}
 .big{{font:700 60px/1.25 "Reem Kufi",Tahoma,sans-serif;color:var(--link)}}.big small{{font-size:21px}}
-.two ol{{counter-reset:n;margin-top:12px}}.two li{{counter-increment:n;display:flex;gap:14px;align-items:center;padding:9px 0}}
-.two li::before{{content:counter(n,arabic-indic);flex:0 0 40px;height:40px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:600}}
+.two ol,#how ol{{counter-reset:n;margin-top:12px}}.two li,#how li{{counter-increment:n;display:flex;gap:14px;align-items:center;padding:9px 0}}
+.two li::before,#how li::before{{content:counter(n,arabic-indic);flex:0 0 40px;height:40px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:600}}
 #soon li{{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}}#soon li p{{color:var(--mute)}}
 #soon li>span{{flex:none;background:var(--sun);color:#0b2a31;font-weight:600;border-radius:5px;padding:3px 12px}}
 footer{{background:var(--deep);color:#fff;text-align:center;padding:30px 16px}}
@@ -81,7 +110,7 @@ footer{{background:var(--deep);color:#fff;text-align:center;padding:30px 16px}}
 <section class="band" id="join"><div class="in"><h2>معنا بالسفرة؟</h2><p>{'اكتب اسمك وكنيتك، وتنفتح لك رسالة واتساب جاهزة. اضغط إرسال.' if PHONE else 'اكتب اسمك وكنيتك، وتنفتح لك رسالة واتساب جاهزة. اختر محادثة مسؤول الرحلة وأرسلها.'}</p>
 <form id="jf"><label><b>الاسم</b><input type="text" id="jname" autocomplete="name" maxlength="40"></label><label><b>الكنية</b><input type="text" id="jkunya" placeholder="أبو ..." autocomplete="off" maxlength="40"></label>
 <a id="send" href="{WA}">أنا معكم</a><p id="jerr" role="alert"></p></form></div></section>
-<section class="band soft"><div class="in two"><div><h2>الرسوم</h2>{fee}</div><div><h2>كيف تنضم؟</h2><ol><li>اضغط «أنا معكم» وأرسل الرسالة.</li><li>حوّل الرسوم بعد إعلانها.</li><li>ادخل الموقع بكنيتك إذا نزلت الجداول.</li></ol></div></div></section>
+<section class="band soft" id="how"><div class="in"><div><h2>كيف تنضم؟</h2><ol><li>اضغط «أنا معكم» وأرسل الرسالة.</li><li>حوّل الـ600 ريال لمسؤول الرحلة.</li><li>ادخل الموقع بكنيتك إذا نزلت الجداول.</li></ol></div></div></section>
 <section class="band" id="soon"><div class="in"><h2>ينزل هنا قريبًا</h2><p class="lead">إذا اكتمل العدد نوزع كل شي، وتلقاه على نفس هالرابط.</p><ul>{''.join(f'<li><div><h3>{a}</h3><p>{b}</p></div><span>قريبًا</span></li>' for a,b in soon)}</ul></div></section>
 <div id="notify" hidden></div>
 <footer>حلقة حسان بن ثابت</footer>
@@ -97,6 +126,7 @@ send.addEventListener('click',e=>{{upd();if(!ok())e.preventDefault()}});
 $('jf').addEventListener('submit',e=>{{e.preventDefault();upd();if(ok())send.click()}});
 }}
 </script>
+{TABS}
 </body>
 </html>
 '''
@@ -108,7 +138,7 @@ if FORM:
 <div id="jc" hidden><h2 tabindex="-1">متأكد إنك معنا؟</h2><dl><dt>الاسم</dt><dd id="cn"></dd><dt>الكنية</dt><dd id="ck"></dd></dl><button type="button" id="yes">تأكيد، أنا معكم</button><button type="button" class="alt" id="no">رجوع وتعديل</button><p id="cerr" role="alert"></p></div>
 <div id="jd" hidden><h2 tabindex="-1" id="dn"></h2><p>وصل اسمك لمسؤول الرحلة. احفظ كنيتك، بتدخل فيها الموقع إذا نزلت الجداول.</p><button type="button" class="alt" id="again">تسجيل شخص ثاني</button></div>
 </div>'''+html[b:]
-    a=html.index('<script>');b=html.index('</script>',a)
+    a=html.index('<script>',html.index('<footer>'));b=html.index('</script>',a)
     html=html[:a]+'''<script>
 {
 const $=i=>document.getElementById(i),val=i=>$(i).value.trim().replace(/\\s+/g,' ');
