@@ -34,6 +34,10 @@ L=open(B+'/launch.html',encoding='utf8').read()
 L=re.sub(r'<!--path-->.*?<!--/path-->\n','',L,flags=re.S)
 i,j=L.index('<style>\n#front'),L.index('<style>\n#trip');L=L[:i]+L[j:]+L[i:j]  # أقسام التدشين ما تدخل هنا
 head=L[:L.index('<section class="band" id="trip">')]
+# واجهة الدخول: شعار أُوال مكان الرسمة وبرواز الاسم
+head=re.sub(r'<header>\s*<svg.*?</svg>','<header id="top">',head,count=1,flags=re.S)
+head=re.sub(r'<div class="frame title">.*?</div>\n','',head,count=1,flags=re.S)
+head=head.replace('</header>','</header>\n<div class="poster"><img src="awal.webp" width="1296" height="1728" alt="شعار رحلة أُوال: ﴿والذين جاهدوا فينا لنهدينهم سبلنا﴾، الشرقية - الدمام، 29 / 7 / 1448 هـ"></div>',1)
 ticket=re.search(r'<div class="ticket">.*?</div>\n</div></section>',L,re.S)[0][:-len('</div></section>')]
 tcss=re.search(r'<style>\s*#trip\{.*?</style>',L,re.S)[0]
 fee=re.search(r"^FEE='(\d+)'",open(B+'/launch.py',encoding='utf8').read(),re.M)[1]+' <small>ريال</small>'  # نفس قيمة FEE في launch.py
@@ -59,6 +63,9 @@ CSS='''<style>
 .dark{background:var(--deep);color:#fff}
 form{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}form input{border:2px solid #7fc4c2;background:#fff;color:#0b2a31;padding:0 14px;flex:1 1 190px;max-width:340px;font-size:18px}
 #err{color:#ffd08a;margin-top:8px;min-height:1.6em}
+#top{min-height:0}.poster{background:#fff}.poster img{display:block;width:100%;max-width:600px;height:auto;aspect-ratio:864/1040;object-fit:cover;object-position:bottom;margin:auto}.js:not([data-v=login]) .poster{display:none}
+.js[data-v=login] #top .top::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath fill='%23fff' d='M0 12V9c6 0 6-7 12-7s6 7 12 7v3z'/%3E%3Cpath fill='none' stroke='%237fd0ca' stroke-width='2' d='M0 9c6 0 6-7 12-7s6 7 12 7'/%3E%3C/svg%3E")}
+@media(min-width:601px){.poster img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}}
 #home{min-height:70vh}
 .hello{text-align:center;padding:14px 12px 20px;max-width:640px;margin:0 auto 26px}.hello p{font-size:20px}.hello h1{font-size:clamp(42px,13vw,72px);overflow-wrap:anywhere}
 #tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:760px;margin:auto}
@@ -180,7 +187,7 @@ page=re.sub(r'(<meta name="claude:search" content=")[^"]*',r'\1Arabic group-trip
 open(B+'/full.html','w',encoding='utf8').write(page)
 with P() as p:
     b=p.chromium.launch();g=b.new_page(viewport={'width':390,'height':844});g.on('pageerror',lambda x:print('ERR',x));U='file://'+B+'/full.html'
-    g.goto(U,wait_until='domcontentloaded');g.wait_for_timeout(400);g.screenshot(path='/tmp/1.png')
+    g.goto(U,wait_until='domcontentloaded');g.wait_for_timeout(400);g.screenshot(path='/tmp/1.png',full_page=True)
     g.fill('#traveller','غلط');g.click('#lf button');assert g.inner_text('#err')
     for t in ALL if not SAMPLE else ALL[4:5]:
         g.fill('#traveller',t[1].replace('أ','ا')+' ');g.click('#lf button');g.wait_for_timeout(150);assert g.inner_text('#hiname')==t[0]
