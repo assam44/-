@@ -36,7 +36,7 @@ i,j=L.index('<style>\n#front'),L.index('<style>\n#trip');L=L[:i]+L[j:]+L[i:j]  #
 head=L[:L.index('<section class="band" id="trip">')]
 ticket=re.search(r'<div class="ticket">.*?</div>\n</div></section>',L,re.S)[0][:-len('</div></section>')]
 tcss=re.search(r'<style>\s*#trip\{.*?</style>',L,re.S)[0]
-fee=re.search(r'<p class="big">(.*?)</p>',L)[1]  # نفس قيمة FEE في launch.py
+fee=re.search(r"^FEE='(\d+)'",open(B+'/launch.py',encoding='utf8').read(),re.M)[1]+' <small>ريال</small>'  # نفس قيمة FEE في launch.py
 steps=[('الجمعة، بعد صلاة الجمعة','التجمع عند جامع ابن القيم','كل واحد يروح لسيارته، والسواق يتأكد إن ركابه اكتملوا.'),('الجمعة','الانطلاق من القصيم إلى الشرقية','نمشي سوا.'),('الجمعة','وقفة المغرب والعشاء','في الطريق، نصلي جمعًا.'),('الجمعة','الوصول إلى الشرقية','مكان السكن ينزل هنا قريبًا.'),('الثلاثاء، بعد الظهر','الرجعة إلى القصيم','نصلي الظهر والعصر ثم نمشي.')]
 stepsh=''.join(f'<li><span>{a}</span><h3>{b}</h3><p>{c}</p></li>' for a,b,c in steps)
 mapb=f'<a class="map" href="{e(MAP)}">افتح موقع جامع ابن القيم بالخرائط</a>' if MAP else '<p class="map off">رابط الموقع على الخرائط ينزل هنا قريبًا</p>'
