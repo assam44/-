@@ -18,34 +18,47 @@ img=lambda n:'data:image/webp;base64,'+base64.b64encode(open(f'{B}/{n}.webp','rb
 fee=f'<p class="big">{FEE} <small>ريال</small></p><p>حوّلها لمسؤول الرحلة عشان يتأكد مكانك.</p>' if FEE else '<p class="big">قريبًا</p><p>بنعلن المبلغ هنا، وبالتحويل يتأكد مكانك.</p>'
 desc=f'من القصيم إلى {DEST}. المشية بعد صلاة الجمعة والرجعة الثلاثاء بعد الظهر.'
 soon=[('جداول المهام الأربعة','الغداء والعشاء والتسبيع، القهوة والشاهي والحلى، الصلاة والأذان، وكلمات بعد الصلاة'),('تقسيم السيارات','مين يركب مع مين'),('برنامج كل يوم','من الجمعة إلى الثلاثاء'),('صفحتك الخاصة','تدخل بكنيتك وتشوف المطلوب منك')]
-# واجهة التدشين: أربعة مربعات، كل مربع يفتح قسمه تحته
-PROGRAM=[('كلمات بعد الصلاة','كل وقفة صلاة وبعدها كلمة قصيرة من واحد منا.'),('مسابقة يومية','كل يوم مسابقة، يجهزها ويقدمها واحد من الشباب.'),('مهام يومية شخصية','الوتر والأذكار والحزب اليومي وغيرها، تتابعها بنفسك كل يوم.')]
+# الفقرات: دوائر بينها خط متعرج أعلى الصفحة. #path ينشال من النسخة الثانية في full.py
+V='<svg viewBox="0 0 64 64" aria-hidden="true">'
+PATH=[('اللانش',V+'<path fill="#0b6e7c" d="M4 36h56l-9 15H14z"/><path fill="#ffb23e" d="M7 41h50l-2 4H9z"/><path fill="#9cc9c6" d="M20 24h20l8 12H20z"/><path fill="#0b2a31" d="M18 21h24v4H18z"/><path fill="none" stroke="#2f9fa6" stroke-width="3.5" d="M4 56q7-5 14 0t14 0 14 0 14 0"/></svg>'),
+('الشراع',V+'<path fill="#0b6e7c" d="M30 6v36H8C12 26 20 14 30 6z"/><path fill="#ffb23e" d="M34 12c10 8 16 18 18 30H34z"/><path fill="#7a3d1e" d="M6 45h52l-8 10H14z"/></svg>'),
+('الدونات',V+'<ellipse cx="32" cy="35" rx="28" ry="19" fill="#ffb23e"/><path fill="#0b6e7c" d="M12 21.500l9 7-7 5-10-2c1-4 4-7 8-10zM52 21.500l-9 7 7 5 10-2c-1-4-4-7-8-10zM26 53.500l2-10h8l2 10z"/><ellipse cx="32" cy="33" rx="12" ry="7" fill="#fff"/><path fill="none" stroke="#0b2a31" stroke-width="3" d="M32 16V5"/></svg>'),
+('الدبابات',V+'<path fill="#0b6e7c" d="M8 32c6-8 14-9 20-5h10l6-8h6l4 9c4 1 6 4 6 8l-14 3H22z"/><path fill="none" stroke="#0b2a31" stroke-width="4" stroke-linecap="round" d="M44 20l-7-6"/><path fill="#ffb23e" d="M18 22h20v6H18z"/><circle cx="16" cy="45" r="11" fill="#0b2a31"/><circle cx="16" cy="45" r="4.500" fill="#ffb23e"/><circle cx="49" cy="45" r="11" fill="#0b2a31"/><circle cx="49" cy="45" r="4.500" fill="#ffb23e"/></svg>'),
+('الاستضافات',V+'<path fill="#0b6e7c" d="M17 22h20l-4 11c10 6 10 14 6 22H15c-5-8-4-17 6-22z"/><path fill="#ffb23e" d="M17 22L27 8l10 14z"/><path fill="none" stroke="#0b6e7c" stroke-width="4.500" d="M36 30c13-5 14 12 3 17"/><path fill="#0b6e7c" d="M19 33L4 24l3-5 15 8z"/><path fill="#ffb23e" d="M48 48h12l-2 9h-8z"/></svg>'),
+('المسابقات<br>اليومية',V+'<path fill="#ffb23e" d="M18 6h28v16c0 10-6 17-14 17s-14-7-14-17z"/><path fill="none" stroke="#ffb23e" stroke-width="4" d="M18 12H8c0 10 5 15 11 15M46 12h10c0 10-5 15-11 15"/><path fill="#0b6e7c" d="M29 38h6v9h-6zM20 47h24v9H20z"/></svg>')]
+P1=[(284 if i%2==0 else 106,68+104*i) for i in range(6)];P2=[(1100-200*i,90 if i%2==0 else 200) for i in range(6)]
+def wave(P,v):
+    import math
+    d=[]
+    for (x,y),(X,Y) in zip(P,P[1:]):
+        L=math.hypot(X-x,Y-y);ux,uy=(X-x)/L,(Y-y)/L;m=max(1,round(L/46));N=m*12
+        for k in range(N+1):
+            t=k/N*L;w=13*math.sin(2*math.pi*m*k/N);d.append(f'{x+ux*t-uy*w:.1f} {y+uy*t+ux*w:.1f}')
+    return 'M'+'L'.join(d)
+line=lambda P,v,w,h,c:f'<svg class="{c}" viewBox="0 0 {w} {h}" aria-hidden="true"><path d="{wave(P,v)}" fill="none" stroke="#073f4c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="{wave(P,v)}" fill="none" stroke="#ffb23e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+path='''<!--path--><style>
+.title{margin-top:18px;padding:4px 12px 8px;width:min(86vw,440px)}.title h1{font-size:clamp(25px,6.500vw,34px)}.title p{margin-top:0}
+header>svg{-webkit-mask-image:linear-gradient(transparent,#000 130px);mask-image:linear-gradient(transparent,#000 130px)}
+#path{position:relative;width:min(100%,430px);aspect-ratio:390/648;margin:16px auto 215px}
+#path h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#path>svg{position:absolute;inset:0;width:100%;height:100%}#path .wide{display:none}
+#path li{position:absolute;left:calc(var(--x)/390*100%);top:calc(var(--y)/648*100%);width:30.5%;aspect-ratio:1;transform:translate(-50%,-50%);background:#fff;color:#0b2a31;border:5px solid #ffb23e;border-radius:50%;box-shadow:0 0 0 5px #073f4c;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;font:700 17px/1.2 "Reem Kufi",Tahoma,sans-serif}
+#path li svg{width:44%}#path li:last-child svg{width:36%}#path li:last-child{font-size:16px}
+@media(min-width:760px){#path{width:min(94%,1100px);aspect-ratio:1200/290;margin-bottom:240px}#path .tall{display:none}#path .wide{display:block}#path li{left:calc(var(--a)/1200*100%);top:calc(var(--b)/290*100%);width:14%;font-size:clamp(15px,1.700vw,20px)}#path li:last-child{font-size:clamp(14px,1.500vw,18px)}}
+</style>
+<div id="path"><h2>فقرات الرحلة</h2>'''+line(P1,1,390,648,'tall')+line(P2,0,1200,290,'wide')+'<ul>'+''.join(f'<li style="--x:{P1[i][0]};--y:{P1[i][1]};--a:{P2[i][0]};--b:{P2[i][1]}">{c}<span>{n}</span></li>' for i,(n,c) in enumerate(PATH))+'</ul></div><!--/path-->\n'
 GOALS=['الأذكار والمحافظة عليها','مجاهدة النفس','عدم التساهل بالحلف','الانضباط بالوقت']
 NEEDS=[('شنطة ملابس','تكفيك من الجمعة إلى الثلاثاء.'),('ملابس شتوية','خذ حذرك من البرد.'),('قميص نوم','')]
 li=lambda L:''.join(f'<li><h3>{a}</h3>'+(f'<p>{b}</p>' if b else '')+'</li>' for a,b in L)
-V='<svg viewBox="0 0 64 64" aria-hidden="true">'
-FR=[('program','الفقرات',V+'<path fill="#fff" d="M8 12h48v44H8z"/><path fill="#ffb23e" d="M8 12h48v12H8zM17 5h6v12h-6zM41 5h6v12h-6z"/><path fill="#0b6e7c" d="M16 31h8v7h-8zM28 31h8v7h-8zM40 31h8v7h-8zM16 43h8v7h-8zM28 43h8v7h-8z"/></svg>',f'<ul class="ls">{li(PROGRAM)}</ul>'),
-('goals','الأهداف',V+'<circle cx="30" cy="34" r="25" fill="#fff"/><circle cx="30" cy="34" r="17" fill="#0b6e7c"/><circle cx="30" cy="34" r="9" fill="#fff"/><path stroke="#ffb23e" stroke-width="4" d="M30 34L52 12"/><path fill="#ffb23e" d="M48 6l2 8 8 2 5-6-7-2-2-7z"/></svg>','<ul class="ls">'+li([(g,'') for g in GOALS])+'</ul>'),
-('needs','المتطلبات',V+'<path fill="none" stroke="#ffb23e" stroke-width="5" d="M23 18V8h18v10"/><path fill="#fff" d="M8 17h48v38H8z"/><path fill="#9cc9c6" d="M16 17h6v38h-6zM42 17h6v38h-6z"/><path fill="#ffb23e" d="M27 31h10v8H27z"/></svg>',f'<ul class="ls">{li(NEEDS)}</ul>'),
-('budget','الميزانية',V+'<path fill="#fff" d="M6 16h46v40H6z"/><path fill="#9cc9c6" d="M6 16l36-9v9z"/><path fill="#ffb23e" d="M38 29h20v14H38z"/><circle cx="46" cy="36" r="3" fill="#0b2a31"/></svg>',fee)]
+CARDS=[('الرسوم',fee),('المتطلبات',f'<ul class="ls">{li(NEEDS)}</ul>'),('الأهداف','<ul class="ls">'+li([(g,'') for g in GOALS])+'</ul>')]
 front='''<style>
-#front{background:var(--deep);color:#fff}#front .in{max-width:820px}
-#tabs{display:none}.js #tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-@media(min-width:700px){.js #tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
-#tabs button{aspect-ratio:1.15;background:#0b6e7c;color:#fff;border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:700 21px/1.3 "Reem Kufi",Tahoma,sans-serif;border:3px solid transparent}
-#tabs svg{width:min(38%,64px)}#tabs button[aria-selected=true]{border-color:#ffb23e}
-.pn{background:#fff;color:#0b2a31;border-radius:16px;padding:22px clamp(18px,5vw,34px);margin-top:16px;scroll-margin-top:12px}.js .pn:not(.on){display:none}
+#front{background:var(--deep);color:#fff}#front .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
+.pn{background:#fff;color:#0b2a31;border-radius:16px;padding:22px clamp(18px,5vw,30px)}
 .pn h2{font-size:28px}.pn p{color:#43636a}.pn .big{color:#0b6e7c}
 .ls>li{padding:12px 0;border-bottom:1px solid #d5dccb}.ls>li:last-child{border:0;padding-bottom:0}
-</style><script>document.documentElement.classList.add('js')</script>
-<section class="band" id="front"><div class="in"><div id="tabs" role="tablist" aria-label="أقسام الرحلة">'''+''.join(f'<button type="button" role="tab" id="b-{i}" aria-controls="p-{i}" aria-selected="{str(not k).lower()}">{c}{n}</button>' for k,(i,n,c,_) in enumerate(FR))+'</div>'+''.join(f'<div class="pn{"" if k else " on"}" id="p-{i}" role="tabpanel" aria-labelledby="b-{i}"><h2>{n}</h2>{b}</div>' for k,(i,n,_,b) in enumerate(FR))+'''</div></section>
+</style>
+<section class="band" id="front"><div class="in">'''+''.join(f'<div class="pn"><h2>{n}</h2>{b}</div>' for n,b in CARDS)+'''</div></section>
 '''
-TABS='''<script>
-{
-const T=[...document.querySelectorAll('#tabs button')];
-T.forEach(t=>t.addEventListener('click',()=>{T.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);document.getElementById(x.getAttribute('aria-controls')).classList.toggle('on',on)});document.getElementById(t.getAttribute('aria-controls')).scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}));
-}
-</script>'''
 from urllib.parse import quote
 WA='https://wa.me/'+PHONE+'?text='+quote('أنا معكم بالسفرة\nالاسم: \nالكنية: ')
 html=f'''<!DOCTYPE html>
@@ -53,7 +66,7 @@ html=f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>رحلة حلقة حسان بن ثابت</title>
-<meta name="claude:search" content="Arabic announcement page for a study circle's group trip from Qassim to the Eastern Province. Shows a boarding-pass style ticket with the meeting point, Friday departure and Tuesday return, a sign-up form, and four squares that open the program, goals, packing list and budget; also how to join and what will be revealed soon, plus a short sign-up form with a confirmation step. Gulf-coast illustration in teal and sand. Also: trip invitation, group travel launch page.">
+<meta name="claude:search" content="Arabic announcement page for a study circle's group trip from Qassim to the Eastern Province. Shows a boarding-pass style ticket with the meeting point, Friday departure and Tuesday return, a sign-up form, a winding path of six circles naming the activities (boats, sailing, tow ring, quad bikes, hosting, daily contests), then the fee, packing list and goals; also how to join and what will be revealed soon, plus a short sign-up form with a confirmation step. Gulf-coast illustration in teal and sand. Also: trip invitation, group travel launch page.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="رحلة حسان"><meta name="theme-color" content="#073f4c">
@@ -75,7 +88,7 @@ header{{min-height:640px;background:#0a5f70}}header>svg{{top:auto;bottom:0;heigh
 {svg}
 <div class="top"><img src="{img('logo-hassan')}" width="400" height="567" alt="حلقة حسان بن ثابت رضي الله عنه"><img src="{img('logo-aimmah')}" width="355" height="500" alt="أئمة"></div>
 <div class="frame title"><h1>{NAME}</h1><p>من القصيم إلى {DEST}</p></div>
-</header>
+{path}</header>
 {front}<style>
 #trip{{background:var(--deep)}}
 .ticket{{background:#fff;color:#0b2a31;border-radius:14px;max-width:820px;margin:auto;overflow:hidden}}
@@ -125,7 +138,6 @@ send.addEventListener('click',e=>{{upd();if(!ok())e.preventDefault()}});
 $('jf').addEventListener('submit',e=>{{e.preventDefault();upd();if(ok())send.click()}});
 }}
 </script>
-{TABS}
 </body>
 </html>
 '''
@@ -159,7 +171,7 @@ open(B+'/launch.html','w',encoding='utf8').write(html);open(B+'/index.html','w',
 with P() as p:
     b=p.chromium.launch();F='file://'+B+'/index.html'
     g=b.new_page(viewport={'width':1200,'height':630});g.goto(F,wait_until='domcontentloaded');g.wait_for_timeout(600)
-    g.add_style_tag(content='header{min-height:630px!important}.title{margin-top:18px!important}')
+    g.add_style_tag(content='#path{display:none!important}header{min-height:630px!important}.title{margin-top:18px!important}')
     g.screenshot(path=B+'/cover.jpg',type='jpeg',quality=82)
     g=b.new_page(viewport={'width':430,'height':900});g.goto(F,wait_until='domcontentloaded');g.wait_for_timeout(600);g.emulate_media(media='screen')
     H=g.evaluate('Math.ceil(document.querySelector("footer").getBoundingClientRect().bottom)')+2
