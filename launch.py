@@ -25,12 +25,15 @@ soon=[('جداول المهام الأربعة','الغداء والعشاء و�
 # الدوائر: (الاسم، ملف الصورة في img/، سطر إضافي)
 SEA=[('اللانش','launch'),('الدونات','donut'),('الشراع','sail'),('طائرة بحرية','seaplane')]
 LAND=[('الاستضافات','hosting'),('المسابقات اليومية','contest'),('زيارة علمية','science'),('زيارة تاريخية','history'),('زيارة صناعية','factory'),('كارتنق','karting'),('ترامبولين','trampoline'),('الرايات','flags'),('بولينق','bowling')]
-NEEDS=[('شنطة ملابس','bag','من الجمعة إلى الثلاثاء'),('ملابس شتوية','warm','خذ حذرك من البرد'),('قميص نوم','thobe')]
+NEEDS=[('شنطة ملابس','bag','من الجمعة إلى الثلاثاء'),('ملابس شتوية','warm','خذ حذرك من البرد'),('قميص نوم','thobe'),('ملابس سباحة','swim')]
 circles=lambda L:'<ul class="cc">'+''.join(f'<li><img src="img/{x[1]}.webp" width="400" height="400" alt="" loading="lazy"><b>{x[0]}</b>'+(f'<span>{x[2]}</span>' if len(x)>2 else '')+'</li>' for x in L)+'</ul>'
 path=''
-GOALS=['الأذكار والمحافظة عليها','مجاهدة النفس','عدم التساهل بالحلف','الانضباط بالوقت']
+V='<svg viewBox="0 0 64 64" aria-hidden="true">'
+GOALS=[('الانضباط','<circle cx="32" cy="34" r="22" fill="#fff"/><circle cx="32" cy="34" r="22" fill="none" stroke="#ffb23e" stroke-width="4"/><path fill="#ffb23e" d="M27 4h10v8H27zM50 11l6 6-4 4-6-6z"/><path fill="none" stroke="#073f4c" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round" d="M32 20v14l9 6"/>'),
+('مجاهدة النفس','<path fill="#9cc9c6" d="M2 56l20-32 12 18 8-12 20 26z"/><path fill="#fff" d="M10 56l24-42 24 42z"/><path fill="#9cc9c6" d="M34 14l24 42H40z"/><path fill="none" stroke="#073f4c" stroke-width="3" stroke-dasharray="4 4" d="M18 54c10-4 20-4 14-12s4-8 2-16"/><path stroke="#ffb23e" stroke-width="3" d="M34 15V2"/><path fill="#ffb23e" d="M35 2l14 5-14 5z"/>'),
+('بناء العادات','<path fill="#fff" d="M4 44h16v14H4zM24 32h16v26H24zM44 20h16v38H44z"/><path fill="#9cc9c6" d="M4 44h16v5H4zM24 32h16v5H24zM44 20h16v5H44z"/><path fill="none" stroke="#ffb23e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M6 32L24 18l8 4L50 6M40 5h11v11"/>')]
 li=lambda L:''.join(f'<li><h3>{a}</h3>'+(f'<p>{b}</p>' if b else '')+'</li>' for a,b in L)
-GOALH='<ul class="ls">'+li([(g,'') for g in GOALS])+'</ul>'
+GOALH='<ul id="goals">'+''.join(f'<li>{V}{c}</svg><b>{n}</b></li>' for n,c in GOALS)+'</ul>'
 TOTAL=sum(c for _,c in COSTS);left=GOT;st=[]
 for n,c in COSTS:
     g=min(left,c);left-=g;st.append((n,c,g))
@@ -38,17 +41,24 @@ cur=next((k for k,(n,c,g) in enumerate(st) if g<c),None)
 CAR='<svg class="mv" viewBox="0 0 74 36" aria-hidden="true"><path fill="#fff" d="M0 26l6-15 12-11h34l10 11h12v15z"/><path fill="#0b6e7c" d="M12 11l8-7h12v7zM36 4h14l6 7H36z"/><circle cx="16" cy="28" r="7" fill="#ffb23e"/><circle cx="58" cy="28" r="7" fill="#ffb23e"/></svg>'
 road=''.join(f'<li class="{"ok" if g==c else "now" if k==cur else ""}" style="--p:{g/c*100:.1f}%;--k:{k}"><i><u></u>{CAR if k==cur else ""}</i><div><h3>{n}</h3><b>{c:,} ريال</b><p>{"اكتمل" if g==c else f"وصلنا {g:,}، وباقي {c-g:,}" if g else "ما اكتمل للحين"}</p></div></li>' for k,(n,c,g) in enumerate(st))
 front='''<style>
-#front{background:var(--deep);color:#fff}#front .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
-.pn{background:#fff;color:#0b2a31;border-radius:16px;padding:22px clamp(18px,5vw,30px)}.pn h2{font-size:28px}.pn p{color:#43636a}
-.ls>li{padding:12px 0;border-bottom:1px solid #d5dccb}.ls>li:last-child{border:0;padding-bottom:0}
+#front{background:var(--deep);color:#fff;text-align:center}
+#goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:760px;margin:24px auto 6px;position:relative}
+#goals::before{content:"";position:absolute;top:clamp(46px,13vw,62px);right:16%;left:16%;height:3px;background:#ffb23e}
+#goals li{position:relative;padding-inline:4px}
+#goals svg{display:block;box-sizing:border-box;width:clamp(92px,26vw,124px);height:auto;aspect-ratio:1;margin:auto;padding:clamp(20px,6vw,28px);background:#0b6e7c;border:4px solid #ffb23e;border-radius:50%;box-shadow:0 0 0 7px var(--deep);overflow:visible}
+#goals b{display:block;margin-top:16px;font:700 clamp(18px,5vw,25px)/1.3 "Reem Kufi",Tahoma,sans-serif}
 .act{text-align:center;color:#fff;background:#0b6e7c}.act.land{background:#f0d6a0;color:#0b2a31}.act h2{margin-bottom:4px}
 .cc{display:flex;flex-wrap:wrap;justify-content:center;gap:24px 14px;max-width:760px;margin:20px auto 0}
 .cc li{width:calc((100% - 28px)/3);max-width:170px;text-align:center}.act.sea .cc li{width:calc((100% - 14px)/2)}.act.sea .cc{max-width:430px}
 .cc img{display:block;width:100%;height:auto;border-radius:50%;border:4px solid #fff;outline:3px solid #ffb23e}
 .cc b{display:block;margin-top:9px;font:700 17px/1.3 "Reem Kufi",Tahoma,sans-serif}.cc span{display:block;font-size:14px;line-height:1.45}
 @media(min-width:760px){.act.sea .cc{max-width:760px}.act.sea .cc li{width:calc((100% - 42px)/4)}}
+.need .cc{max-width:400px}.need .cc li{width:calc((100% - 14px)/2)}@media(min-width:760px){.need .cc{max-width:760px}.need .cc li{width:calc((100% - 42px)/4)}}
 .need{background:#fff;color:#0b2a31;text-align:center}
-.bx{display:grid;gap:12px;margin:14px 0 24px}.bx p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:#0b6e7c;border-radius:12px;padding:12px 18px;font-size:19px}.bx b{font:700 30px/1.2 "Reem Kufi",Tahoma,sans-serif;color:#ffcf80;white-space:nowrap}
+.lead2{font-size:18px}.lead2 b{color:#ffcf80}
+.mix{display:flex;gap:4px;margin:14px 0 12px;font-weight:600;text-align:center}.mix span{padding:10px 4px;background:#2fa3a0;color:#042a34;border-radius:0 10px 10px 0}.mix span+span{background:#ffb23e;border-radius:10px 0 0 10px}
+.bx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-bottom:26px}.bx>div{background:#0b6e7c;border-top:7px solid #2fa3a0;border-radius:14px;padding:16px 18px}.bx .df{border-color:#ffb23e}
+.bx b{display:block;font:700 38px/1.3 "Reem Kufi",Tahoma,sans-serif}.bx .df b{color:#ffcf80}.bx p{color:#d7efec;font-size:16px}
 .dua{font:700 24px/1.6 "Reem Kufi",Tahoma,sans-serif;text-align:center;margin-bottom:26px}.dua span{display:block;font-size:19px;color:#b5dedb}
 #budget{background:var(--deep);color:#fff}#budget .in{max-width:640px}
 #budget .big{color:#ffb23e}.sum2{display:flex;justify-content:space-between;gap:10px;font-size:18px;margin-top:10px}
@@ -63,11 +73,13 @@ front='''<style>
 #road{padding-bottom:34px}
 .go u{animation:gr .5s calc(var(--k)*.5s) backwards linear}@keyframes gr{from{height:0}}
 </style>
-<section class="band" id="front"><div class="in"><div class="pn"><h2>الأهداف</h2>'''+GOALH+f'''</div></div></section>
+<section class="band" id="front"><div><h2>أهداف الرحلة</h2>'''+GOALH+f'''</div></section>
 <section class="band need"><h2>المتطلبات</h2>{circles(NEEDS)}</section>
 <section class="band act sea"><h2>الفقرات البحرية</h2>{circles(SEA)}</section>
 <section class="band act land"><h2>الفقرات البرية</h2>{circles(LAND)}</section>
-<section class="band" id="budget"><div class="in"><h2>الميزانية</h2><div class="bx"><p><span>ميزانية كل شخص</span><b>{int(FEE):,} ريال</b></p><p><span>العجز</span><b><bdi dir="ltr">+{DEFICIT:,}</bdi> ريال</b></p></div>
+<section class="band" id="budget"><div class="in"><h2>الميزانية</h2><p class="lead2">تكلفة الرحلة <b>{TOTAL:,} ريال</b>، وتتغطى من جهتين:</p>
+<div class="mix" role="img" aria-label="رسوم الطلاب تغطي جزء من التكلفة، والعجز هو الباقي"><span style="flex:{TOTAL-DEFICIT}">رسوم الطلاب</span><span style="flex:{DEFICIT}">العجز</span></div>
+<div class="bx"><div><h3>رسوم الطالب</h3><b>{int(FEE):,} ريال</b><p>هذي اللي على كل طالب.</p></div><div class="df"><h3>العجز</h3><b><bdi dir="ltr">+{DEFICIT:,}</bdi> ريال</b><p>ما هو من رسوم الطلاب. هذا الباقي من التكلفة، ويتغطى بالدعم.</p></div></div>
 <p class="dua">ومن زاد زاد الله عليه<span>ودعمك يرفع جودة السفرة</span></p>
 <div class="sum2"><b>جمعنا {GOT:,} ريال</b><span>من {TOTAL:,}</span></div><div class="whole" role="img" aria-label="جمعنا {GOT:,} من {TOTAL:,} ريال"><i style="width:{min(100,GOT/TOTAL*100):.1f}%"></i></div>
 <ul id="road">{road}</ul></div></section>
@@ -167,7 +179,7 @@ if FORM:
     a=html.index('<section class="band" id="join">');b=html.index('</section>',a)
     html=html[:a]+'''<style>#join button{width:100%;font-size:20px;min-height:54px;margin-top:14px}#join button.alt{background:none;color:#fff;border:1px solid #9cc9c6;font-size:17px}#jc dl{margin:16px 0;font-size:22px}#jc dt{font-size:15px;color:#cdeae7}#jc dd{font-weight:600;margin-bottom:8px;overflow-wrap:anywhere}#jf button{grid-column:1/-1;margin:0}#join [hidden]{display:none!important}</style>
 <section class="band" id="join"><div class="in">
-<div id="ja"><h2>معنا بالسفرة؟</h2><p>اكتب اسمك وكنيتك والمبلغ اللي بتحوّله.</p><form id="jf"><label><b>الاسم</b><input type="text" id="jname" autocomplete="name" maxlength="40"></label><label><b>الكنية</b><input type="text" id="jkunya" placeholder="أبو ..." autocomplete="off" maxlength="40"></label><label><b>كم بتحوّل؟ (ريال)</b><input type="text" id="jpay" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="500"></label><button>أنا معكم</button><p id="jerr" role="alert"></p></form></div>
+<div id="ja"><h2>معنا بالسفرة؟</h2><p>رسوم الطالب 500 ريال، وأي زيادة منك تروح لتغطية العجز.</p><form id="jf"><label><b>الاسم</b><input type="text" id="jname" autocomplete="name" maxlength="40"></label><label><b>الكنية</b><input type="text" id="jkunya" placeholder="أبو ..." autocomplete="off" maxlength="40"></label><label><b>كم بتحوّل؟ (ريال)</b><input type="text" id="jpay" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="500"></label><button>أنا معكم</button><p id="jerr" role="alert"></p></form></div>
 <div id="jc" hidden><h2 tabindex="-1">متأكد إنك معنا؟</h2><dl><dt>الاسم</dt><dd id="cn"></dd><dt>الكنية</dt><dd id="ck"></dd><dt>المبلغ</dt><dd id="cp"></dd></dl><button type="button" id="yes">تأكيد، أنا معكم</button><button type="button" class="alt" id="no">رجوع وتعديل</button><p id="cerr" role="alert"></p></div>
 <div id="jd" hidden><h2 tabindex="-1" id="dn"></h2><p>وصل اسمك لمسؤول الرحلة. احفظ كنيتك، بتدخل فيها الموقع إذا نزلت الجداول.</p><button type="button" class="alt" id="again">تسجيل شخص ثاني</button></div>
 </div>'''+html[b:]
