@@ -20,12 +20,12 @@ svg=re.search(r'<svg viewBox="0 0 1200 640".*?</svg>',s,re.S)[0]
 fonts=re.search(r'<link rel="stylesheet"[^>]*>',s)[0]
 img=lambda n:'data:image/webp;base64,'+base64.b64encode(open(f'{B}/{n}.webp','rb').read()).decode()
 fee=f'<p class="big">{FEE} <small>ريال</small></p><p>حوّلها لمسؤول الرحلة عشان يتأكد مكانك.</p>' if FEE else '<p class="big">قريبًا</p><p>بنعلن المبلغ هنا، وبالتحويل يتأكد مكانك.</p>'
-desc=f'من القصيم إلى {DEST}. المشية بعد صلاة الجمعة والرجعة الثلاثاء بعد الظهر.'
-soon=[('جداول المهام الأربعة','الغداء والعشاء والتسبيع، القهوة والشاهي والحلى، الصلاة والأذان، وكلمات بعد الصلاة'),('تقسيم السيارات','مين يركب مع مين'),('برنامج كل يوم','من الجمعة إلى الثلاثاء'),('صفحتك الخاصة','تدخل بكنيتك وتشوف المطلوب منك')]
+desc=f'من القصيم إلى {DEST}. من الخميس 7 إلى الاثنين 11 يناير.'
+soon=[('جداول المهام الأربعة','الغداء والعشاء والتسبيع، القهوة والشاهي والحلى، الصلاة والأذان، وكلمات بعد الصلاة'),('تقسيم السيارات','مين يركب مع مين'),('برنامج كل يوم','من الخميس إلى الاثنين'),('صفحتك الخاصة','تدخل بكنيتك وتشوف المطلوب منك')]
 # الدوائر: (الاسم، ملف الصورة في img/، سطر إضافي)
 SEA=[('اللانش','launch'),('الدونات','donut'),('الشراع','sail'),('طائرة بحرية','seaplane')]
 LAND=[('الاستضافات','hosting'),('المسابقات اليومية','contest'),('زيارة علمية','science'),('زيارة تاريخية','history'),('زيارة صناعية','factory'),('كارتنق','karting'),('ترامبولين','trampoline'),('الرايات','flags'),('بولينق','bowling')]
-NEEDS=[('شنطة ملابس','bag','من الجمعة إلى الثلاثاء'),('ملابس شتوية','warm','خذ حذرك من البرد'),('قميص نوم','thobe'),('ملابس سباحة','swim')]
+NEEDS=[('شنطة ملابس','bag','من الخميس إلى الاثنين'),('ملابس شتوية','warm','خذ حذرك من البرد'),('قميص نوم','thobe'),('ملابس سباحة','swim')]
 circles=lambda L:'<ul class="cc">'+''.join(f'<li><img src="img/{x[1]}.webp" width="400" height="400" alt="" loading="lazy"><b>{x[0]}</b>'+(f'<span>{x[2]}</span>' if len(x)>2 else '')+'</li>' for x in L)+'</ul>'
 path=''
 V='<svg viewBox="0 0 64 64" aria-hidden="true">'
@@ -100,7 +100,7 @@ html=f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>رحلة {NAME}</title>
-<meta name="claude:search" content="Arabic announcement page for a study circle's group trip from Qassim to the Eastern Province. Shows a boarding-pass style ticket with the meeting point, Friday departure and Tuesday return, a sign-up form, the trip name and poster, goals and packing list, picture circles for what to pack and for the sea and land activities, and a budget road that fills up as people pay; also how to join and what will be revealed soon, plus a short sign-up form with a confirmation step. Gulf-coast illustration in teal and sand. Also: trip invitation, group travel launch page.">
+<meta name="claude:search" content="Arabic announcement page for a study circle's group trip from Qassim to the Eastern Province. Shows the Thursday to Monday dates, a sign-up form, the trip name and poster, goals and packing list, picture circles for what to pack and for the sea and land activities, and a budget road that fills up as people pay; also how to join and what will be revealed soon, plus a short sign-up form with a confirmation step. Gulf-coast illustration in teal and sand. Also: trip invitation, group travel launch page.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="رحلة حسان"><meta name="theme-color" content="#073f4c">
@@ -143,7 +143,7 @@ footer{{background:var(--deep);color:#fff;text-align:center;padding:30px 16px}}
 </style>
 <section class="band" id="trip"><div class="ticket">
 <div class="way"><div><span>من</span><b>القصيم</b></div><svg viewBox="0 0 110 40" aria-hidden="true"><path d="M4 36h102" stroke="#0b2a31" stroke-width="3" stroke-dasharray="7 6"/><path fill="#0b6e7c" d="M20 27V17l12-3 11-10h26l12 11h9v12z"/><path fill="#fff" d="M38 14l8-7h9v7zM59 7h8l8 7H59z"/><circle cx="36" cy="28" r="7" fill="#0b2a31"/><circle cx="74" cy="28" r="7" fill="#0b2a31"/></svg><div><span>إلى</span><b>{DEST}</b></div></div>
-<div class="when"><div><span>المشية</span><b>الجمعة{' '+DATE if DATE else ''}</b>بعد صلاة الجمعة</div><div><span>الرجعة</span><b>الثلاثاء{' '+DATE_BACK if DATE_BACK else ''}</b>بعد الظهر</div></div>
+<div class="when"><div><span>المشية</span><b>الخميس</b>7 يناير، 29 / 7</div><div><span>الرجعة</span><b>الاثنين</b>11 يناير، 3 / 8</div></div>
 <div class="meet"><span>التجمع</span><b>جامع ابن القيم</b></div>
 </div></section>
 <style>
@@ -206,7 +206,10 @@ open(B+'/launch.html','w',encoding='utf8').write(html)
 import re as _r
 html=_r.sub(r'<header>\s*<svg.*?</svg>',lambda m:TOP+'<header id="top">',html,count=1,flags=_r.S)
 html=_r.sub(r'<div class="frame title">.*?</div>\n','<h1 class="vh">رحلة أُوال</h1>\n',html,count=1,flags=_r.S)
-html=html.replace('</header>','</header>\n<div class="poster"><img src="awal.webp" width="1296" height="1728" alt="شعار رحلة أُوال: ﴿والذين جاهدوا فينا لنهدينهم سبلنا﴾، الشرقية - الدمام، 29 / 7 / 1448 هـ"></div>',1).replace('</body>',ROADJS+'\n</body>')
+html=html.replace('</header>','</header>\n<div class="poster"><img src="awal.webp" width="1296" height="1728" alt="شعار رحلة أُوال: ﴿والذين جاهدوا فينا لنهدينهم سبلنا﴾، الشرقية - الدمام، من 29 / 7 إلى 3 / 8 / 1448 هـ"></div>',1).replace('</body>',ROADJS+'\n</body>')
+# التذكرة تبقى في نسخة السفرة بس
+html,_n=_r.subn(r'<style>\s*#trip\{.*?</style>\s*',lambda m:m[0].replace('#trip{background:var(--deep)}',''),html,count=1,flags=_r.S)
+html,_n=_r.subn(r'<section class="band" id="trip">.*?</section>\n?','',html,count=1,flags=_r.S);assert _n==1
 open(B+'/index.html','w',encoding='utf8').write(html)
 with P() as p:
     b=p.chromium.launch();F='file://'+B+'/index.html'
