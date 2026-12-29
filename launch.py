@@ -26,7 +26,7 @@ soon=[('جداول المهام الأربعة','الغداء والعشاء و�
 SEA=[('اللانش','launch'),('الدونات','donut'),('الشراع','sail'),('طائرة بحرية','seaplane')]
 LAND=[('الاستضافات','hosting'),('المسابقات اليومية','contest'),('زيارة علمية','science'),('زيارة تاريخية','history'),('زيارة صناعية','factory'),('كارتنق','karting'),('ترامبولين','trampoline'),('الرايات','flags'),('بولينق','bowling')]
 NEEDS=[('شنطة ملابس','bag','من الخميس إلى الاثنين'),('ملابس شتوية','warm','خذ حذرك من البرد'),('قميص نوم','thobe'),('ملابس سباحة','swim')]
-circles=lambda L:'<ul class="cc">'+''.join(f'<li><img src="img/{x[1]}.webp" width="400" height="400" alt="" loading="lazy"><b>{x[0]}</b>'+(f'<span>{x[2]}</span>' if len(x)>2 else '')+'</li>' for x in L)+'</ul>'
+circles=lambda L:'<ul class="cc">'+''.join(f'<li><img src="img/{x[1]}.webp" width="400" height="400" alt="" ><b>{x[0]}</b>'+(f'<span>{x[2]}</span>' if len(x)>2 else '')+'</li>' for x in L)+'</ul>'
 path=''
 V='<svg viewBox="0 0 64 64" aria-hidden="true">'
 GOALS=[('الانضباط','<circle cx="32" cy="34" r="22" fill="#fff"/><circle cx="32" cy="34" r="22" fill="none" stroke="#ffb23e" stroke-width="4"/><path fill="#ffb23e" d="M27 4h10v8H27zM50 11l6 6-4 4-6-6z"/><path fill="none" stroke="#073f4c" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round" d="M32 20v14l9 6"/>'),
@@ -88,6 +88,33 @@ ROADJS='''<script>
 {const r=document.getElementById('road');if(r&&'IntersectionObserver' in window){const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){r.classList.add('go');io.disconnect()}},{threshold:.2});io.observe(r)}}
 </script>'''
 # رأس التدشين: الاسم ثم الشعار. launch.html يبقى برأسه القديم لأن النسخة الثانية تاخذ منه
+PAGES='''<style>
+.pg body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}.pg #top{flex:none}
+.pg .band:not(.on),.pg .poster:not(.on),.pg:not([data-g="5"]) footer,.pg:not([data-g="5"]) #notify{display:none}
+.pg .band.on{flex:1 0 auto}.pg .band.on:has(+.band.on){flex:none}
+.pg .poster.on{flex:1 0 auto}.pg .poster img{aspect-ratio:864/1040;object-fit:cover;object-position:bottom}
+.pg:not([data-g="0"]) #top .top{padding-block:10px}.pg:not([data-g="0"]) #top .top::after{display:none}.pg:not([data-g="0"]) #top img{height:84px}
+#nav{display:none}.pg #nav{display:flex;gap:10px;position:sticky;bottom:0;z-index:5;background:#042a34;padding:12px max(4vw,14px) calc(12px + env(safe-area-inset-bottom,0px))}
+#next{flex:1;min-height:62px;font-size:24px;border-radius:12px}#prev{background:none;color:#fff;border:1px solid #7fc4c2;border-radius:12px;font-size:17px}
+#nav [hidden]{display:none}.pg[data-g="5"] #prev{flex:1;min-height:54px}
+</style><script>document.documentElement.classList.add('pg');document.documentElement.dataset.g=0</script>'''
+NAV='''<div id="nav"><button type="button" id="prev" hidden>السابق</button><button type="button" id="next">التالي</button></div>
+<script>
+{
+const G=[['.poster'],['#front','.need'],['.act.sea'],['.act.land'],['#budget'],['#join','#how','#soon']],E=document.documentElement;
+const go=n=>{n=Math.max(0,Math.min(G.length-1,n));E.dataset.g=n;
+ document.querySelectorAll('.poster,.band').forEach(e=>e.classList.toggle('on',G[n].some(q=>e.matches(q))));
+ document.getElementById('prev').hidden=n===0;document.getElementById('next').hidden=n===G.length-1;scrollTo(0,0)};
+const at=()=>+(location.hash.match(/^#p([2-6])$/)||[0,1])[1]-1;
+document.getElementById('next').onclick=()=>{location.hash='p'+(+E.dataset.g+2)};
+document.getElementById('prev').onclick=()=>{location.hash='p'+(+E.dataset.g)};
+addEventListener('hashchange',()=>go(at()));
+// كل فتحة تبدأ من الشعار
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+go(0);
+}
+</script>'''
 TOP='''<style>
 #top{min-height:0;background:#fff}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#top .top::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath fill='%23fff' d='M0 12V9c6 0 6-7 12-7s6 7 12 7v3z'/%3E%3Cpath fill='none' stroke='%237fd0ca' stroke-width='2' d='M0 9c6 0 6-7 12-7s6 7 12 7'/%3E%3C/svg%3E")}
 .poster{background:#fff}.poster img{display:block;width:100%;max-width:620px;height:auto;margin:auto}
@@ -100,7 +127,7 @@ html=f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>رحلة {NAME}</title>
-<meta name="claude:search" content="Arabic announcement page for a study circle's group trip from Qassim to the Eastern Province. Shows the Thursday to Monday dates, a sign-up form, the trip name and poster, goals and packing list, picture circles for what to pack and for the sea and land activities, and a budget road that fills up as people pay; also how to join and what will be revealed soon, plus a short sign-up form with a confirmation step. Gulf-coast illustration in teal and sand. Also: trip invitation, group travel launch page.">
+<meta name="claude:search" content="Arabic announcement page for a study circle's group trip from Qassim to the Eastern Province. Opens on the trip poster with a large Next button that steps through six pages. Shows the Thursday to Monday dates, a sign-up form, the trip name and poster, goals and packing list, picture circles for what to pack and for the sea and land activities, and a budget road that fills up as people pay; also how to join and what will be revealed soon, plus a short sign-up form with a confirmation step. Gulf-coast illustration in teal and sand. Also: trip invitation, group travel launch page.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="رحلة حسان"><meta name="theme-color" content="#073f4c">
@@ -189,8 +216,8 @@ if FORM:
 const $=i=>document.getElementById(i),val=i=>$(i).value.trim().replace(/\\s+/g,' ');
 const URL_='https://docs.google.com/forms/d/e/%s/formResponse',EN='%s',EK='%s';
 const pay=()=>{const t=val('jpay').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[^0-9]/g,'');return +t||0};
-const step=i=>{['ja','jc','jd'].forEach(x=>$(x).hidden=x!==i);const h=$(i).querySelector('h2');if(i!=='ja')h.focus()};
-const done=n=>{$('dn').textContent='تم تسجيلك يا '+n;step('jd')};
+const step=(i,quiet)=>{['ja','jc','jd'].forEach(x=>$(x).hidden=x!==i);const h=$(i).querySelector('h2');if(i!=='ja'&&!quiet)h.focus()};
+const done=(n,quiet)=>{$('dn').textContent='تم تسجيلك يا '+n;step('jd',quiet)};
 $('jf').addEventListener('submit',e=>{e.preventDefault();const m=!val('jname')?'jname':!val('jkunya')?'jkunya':!pay()?'jpay':'';$('jerr').textContent=m==='jname'?'اكتب اسمك أول.':m==='jpay'?'اكتب كم بتحوّل بالأرقام.':m?'اكتب كنيتك، لأنك بتدخل فيها الموقع بعدين.':'';if(m)return $(m).focus();$('cn').textContent=val('jname');$('ck').textContent=val('jkunya');$('cp').textContent=pay()+' ريال';$('cerr').textContent='';step('jc')});
 $('no').onclick=()=>step('ja');
 $('yes').onclick=async()=>{const b=$('yes');if(b.disabled)return;b.disabled=true;b.textContent='جاري التسجيل...';
@@ -198,15 +225,15 @@ $('yes').onclick=async()=>{const b=$('yes');if(b.disabled)return;b.disabled=true
  catch(e){$('cerr').textContent='ما انرسل. تأكد من النت وجرّب مرة ثانية.'}
  b.disabled=false;b.textContent='تأكيد، أنا معكم'};
 $('again').onclick=()=>{$('jname').value=$('jkunya').value=$('jpay').value='';step('ja')};
-try{const j=localStorage.getItem('joined');if(j)done(j)}catch(e){}
+try{const j=localStorage.getItem('joined');if(j)done(j,true)}catch(e){}
 }
 '''%FORM+html[b:]
     html=html.replace('اضغط «أنا معكم» وأرسل الرسالة.','اضغط «أنا معكم» ثم أكّد.')
 open(B+'/launch.html','w',encoding='utf8').write(html)
 import re as _r
-html=_r.sub(r'<header>\s*<svg.*?</svg>',lambda m:TOP+'<header id="top">',html,count=1,flags=_r.S)
+html=_r.sub(r'<header>\s*<svg.*?</svg>',lambda m:TOP+PAGES+'<header id="top">',html,count=1,flags=_r.S)
 html=_r.sub(r'<div class="frame title">.*?</div>\n','<h1 class="vh">رحلة أُوال</h1>\n',html,count=1,flags=_r.S)
-html=html.replace('</header>','</header>\n<div class="poster"><img src="awal.webp" width="1296" height="1728" alt="شعار رحلة أُوال: ﴿والذين جاهدوا فينا لنهدينهم سبلنا﴾، الشرقية - الدمام، من 29 / 7 إلى 3 / 8 / 1448 هـ"></div>',1).replace('</body>',ROADJS+'\n</body>')
+html=html.replace('</header>','</header>\n<div class="poster on"><img src="awal.webp" width="1296" height="1728" alt="شعار رحلة أُوال: ﴿والذين جاهدوا فينا لنهدينهم سبلنا﴾، الشرقية - الدمام، من 29 / 7 إلى 3 / 8 / 1448 هـ"></div>',1).replace('</body>',NAV+'\n'+ROADJS+'\n</body>')
 # التذكرة تبقى في نسخة السفرة بس
 html,_n=_r.subn(r'<style>\s*#trip\{.*?</style>\s*',lambda m:m[0].replace('#trip{background:var(--deep)}',''),html,count=1,flags=_r.S)
 html,_n=_r.subn(r'<section class="band" id="trip">.*?</section>\n?','',html,count=1,flags=_r.S);assert _n==1
@@ -215,7 +242,7 @@ with P() as p:
     b=p.chromium.launch();F='file://'+B+'/index.html'
     from PIL import Image
     c=Image.open(B+'/awal.webp').convert('RGB');k=c.width/864;c=c.crop((0,int(98*k),c.width,int(626*k)));c=c.resize((round(c.width*630/c.height),630),Image.LANCZOS);o=Image.new('RGB',(1200,630),(254,254,254));o.paste(c,((1200-c.width)//2,0));o.save(B+'/cover.jpg',quality=88)
-    g=b.new_page(viewport={'width':430,'height':900});g.goto(F,wait_until='domcontentloaded');g.wait_for_timeout(600);g.emulate_media(media='screen')
+    g=b.new_page(viewport={'width':430,'height':900});g.goto(F,wait_until='domcontentloaded');g.wait_for_timeout(600);g.emulate_media(media='screen');g.evaluate("document.documentElement.classList.remove('pg')")
     H=g.evaluate('Math.ceil(document.querySelector("footer").getBoundingClientRect().bottom)')+2
     g.pdf(path=B+'/trip.pdf',width='430px',height=f'{H}px',print_background=True,margin=dict(top='0',bottom='0',left='0',right='0'))
     for n,w,d in(('l',360,'light'),('d',390,'dark'),('w',820,'light')):
