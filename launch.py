@@ -143,7 +143,7 @@ footer{{background:var(--deep);color:#fff;text-align:center;padding:30px 16px}}
 </style>
 <section class="band" id="trip"><div class="ticket">
 <div class="way"><div><span>من</span><b>القصيم</b></div><svg viewBox="0 0 110 40" aria-hidden="true"><path d="M4 36h102" stroke="#0b2a31" stroke-width="3" stroke-dasharray="7 6"/><path fill="#0b6e7c" d="M20 27V17l12-3 11-10h26l12 11h9v12z"/><path fill="#fff" d="M38 14l8-7h9v7zM59 7h8l8 7H59z"/><circle cx="36" cy="28" r="7" fill="#0b2a31"/><circle cx="74" cy="28" r="7" fill="#0b2a31"/></svg><div><span>إلى</span><b>{DEST}</b></div></div>
-<div class="when"><div><span>المشية</span><b>الخميس</b>7 يناير، 29 / 7</div><div><span>الرجعة</span><b>الاثنين</b>11 يناير، 3 / 8</div></div>
+<div class="when"><div><span>المشية</span><b>الخميس</b>7 يناير، بعد الظهر</div><div><span>الرجعة</span><b>الاثنين</b>11 يناير، بعد الظهر</div></div>
 <div class="meet"><span>التجمع</span><b>جامع ابن القيم</b></div>
 </div></section>
 <style>
