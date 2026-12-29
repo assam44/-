@@ -10,6 +10,7 @@ FORM=('1FAIpQLSeF6o8dwxQJUiNPedyQBPvBk8zSBAW5d2PznmtY3RBlWpS63g','entry.43130840
 # مجموع اللي وصل فعليًا بالريال: زده كل ما حوّل واحد (المبالغ تختلف)، والبار يمشي لحاله
 GOT=0
 DEFICIT=7000
+FEES=6000  # مجموع رسوم الطلاب
 COSTS=[('السكن',3200),('البنزين',2000),('الغذاء',2000),('المفرحات',400),('اللانش',800),('الفعاليات',3000)]
 FEE='500'           # مثال: '350'
 B=os.path.dirname(os.path.abspath(__file__));URL='https://assam44.github.io/-/'
@@ -57,7 +58,7 @@ front='''<style>
 .need{background:#fff;color:#0b2a31;text-align:center}
 .lead2{font-size:18px}.lead2 b{color:#ffcf80}
 .mix{display:flex;gap:4px;margin:14px 0 12px;font-weight:600;text-align:center}.mix span{padding:10px 4px;background:#2fa3a0;color:#042a34;border-radius:0 10px 10px 0}.mix span+span{background:#ffb23e;border-radius:10px 0 0 10px}
-.bx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-bottom:26px}.bx>div{background:#0b6e7c;border-top:7px solid #2fa3a0;border-radius:14px;padding:16px 18px}.bx .df{border-color:#ffb23e}
+.bx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:26px}.bx>div{background:#0b6e7c;border-top:7px solid #2fa3a0;border-radius:14px;padding:16px 18px}.bx .df{border-color:#ffb23e}
 .bx b{display:block;font:700 38px/1.3 "Reem Kufi",Tahoma,sans-serif}.bx .df b{color:#ffcf80}.bx p{color:#d7efec;font-size:16px}
 .dua{font:700 24px/1.6 "Reem Kufi",Tahoma,sans-serif;text-align:center;margin-bottom:26px}.dua span{display:block;font-size:19px;color:#b5dedb}
 #budget{background:var(--deep);color:#fff}#budget .in{max-width:640px}
@@ -77,9 +78,9 @@ front='''<style>
 <section class="band need"><h2>المتطلبات</h2>{circles(NEEDS)}</section>
 <section class="band act sea"><h2>الفقرات البحرية</h2>{circles(SEA)}</section>
 <section class="band act land"><h2>الفقرات البرية</h2>{circles(LAND)}</section>
-<section class="band" id="budget"><div class="in"><h2>الميزانية</h2><p class="lead2">تكلفة الرحلة <b>{TOTAL:,} ريال</b>، وتتغطى من جهتين:</p>
-<div class="mix" role="img" aria-label="رسوم الطلاب تغطي جزء من التكلفة، والعجز هو الباقي"><span style="flex:{TOTAL-DEFICIT}">رسوم الطلاب</span><span style="flex:{DEFICIT}">العجز</span></div>
-<div class="bx"><div><h3>رسوم الطالب</h3><b>{int(FEE):,} ريال</b><p>هذي اللي على كل طالب.</p></div><div class="df"><h3>العجز</h3><b><bdi dir="ltr">+{DEFICIT:,}</bdi> ريال</b><p>ما هو من رسوم الطلاب. هذا الباقي من التكلفة، ويتغطى بالدعم.</p></div></div>
+<section class="band" id="budget"><div class="in"><h2>الميزانية</h2><p class="lead2">الرحلة تتغطى من جهتين:</p>
+<div class="mix" role="img" aria-label="رسوم الطلاب تغطي جزء من التكلفة، والعجز هو الباقي"><span style="flex:{FEES}">رسوم الطلاب</span><span style="flex:{DEFICIT}">العجز</span></div>
+<div class="bx"><div><h3>رسوم الطالب</h3><b>{int(FEE):,} ريال</b><p>هذي اللي على كل طالب.</p></div><div><h3>مجموع رسوم الطلاب</h3><b>{FEES:,} ريال</b><p>من كل الطلاب مع بعض.</p></div><div class="df"><h3>العجز</h3><b><bdi dir="ltr">+{DEFICIT:,}</bdi> ريال</b><p>ما هو من رسوم الطلاب. يتغطى بالدعم.</p></div></div>
 <p class="dua">ومن زاد زاد الله عليه<span>ودعمك يرفع جودة السفرة</span></p>
 <div class="sum2"><b>جمعنا {GOT:,} ريال</b><span>من {TOTAL:,}</span></div><div class="whole" role="img" aria-label="جمعنا {GOT:,} من {TOTAL:,} ريال"><i style="width:{min(100,GOT/TOTAL*100):.1f}%"></i></div>
 <ul id="road">{road}</ul></div></section>
