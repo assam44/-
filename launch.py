@@ -22,7 +22,7 @@ fonts=re.search(r'<link rel="stylesheet"[^>]*>',s)[0]
 img=lambda n:'data:image/webp;base64,'+base64.b64encode(open(f'{B}/{n}.webp','rb').read()).decode()
 fee=f'<p class="big">{FEE} <small>ريال</small></p><p>حوّلها لمسؤول الرحلة عشان يتأكد مكانك.</p>' if FEE else '<p class="big">قريبًا</p><p>بنعلن المبلغ هنا، وبالتحويل يتأكد مكانك.</p>'
 desc=f'من القصيم إلى {DEST}. من الخميس 7 إلى الاثنين 11 يناير.'
-soon=[('جداول المهام الأربعة','الغداء والعشاء والتسبيع، القهوة والشاهي والحلى، الصلاة والأذان، وكلمات بعد الصلاة'),('تقسيم السيارات','مين يركب مع مين'),('برنامج كل يوم','من الخميس إلى الاثنين'),('صفحتك الخاصة','تدخل بكنيتك وتشوف المطلوب منك')]
+soon=[('جداول المهام الأربعة','الغداء والعشاء والتسبيع، القهوة والشاهي والحلى، الصلاة والأذان، وكلمات بعد الصلاة'),('تقسيم السيارات','مين يركب مع مين'),('برنامج كل يوم','من الخميس إلى الاثنين'),('صفحتك الخاصة','تدخل بكنيتك مع اسم العائلة وتشوف المطلوب منك')]
 # الدوائر: (الاسم، ملف الصورة في img/، سطر إضافي)
 SEA=[('اللانش','launch'),('الدونات','donut'),('الشراع','parasail')]
 LAND=[('الاستضافات','hosting'),('المسابقات اليومية','contest'),('زيارة علمية','science'),('زيارة تاريخية','history'),('زيارة صناعية','factory'),('كارتنق','karting'),('ترامبولين','trampoline'),('الرايات','flags'),('بولينق','bowling')]
@@ -184,7 +184,7 @@ footer{{background:var(--deep);color:#fff;text-align:center;padding:30px 16px}}
 <section class="band" id="join"><div class="in"><h2>معنا بالسفرة؟</h2><p>{'اكتب اسمك وكنيتك، وتنفتح لك رسالة واتساب جاهزة. اضغط إرسال.' if PHONE else 'اكتب اسمك وكنيتك، وتنفتح لك رسالة واتساب جاهزة. اختر محادثة مسؤول الرحلة وأرسلها.'}</p>
 <form id="jf"><label><b>الاسم</b><input type="text" id="jname" autocomplete="name" maxlength="40"></label><label><b>الكنية</b><input type="text" id="jkunya" placeholder="أبو ..." autocomplete="off" maxlength="40"></label>
 <a id="send" href="{WA}">أنا معكم</a><p id="jerr" role="alert"></p></form></div></section>
-<section class="band soft" id="how"><div class="in"><div><h2>كيف تنضم؟</h2><ol><li>اضغط «أنا معكم» وأرسل الرسالة.</li><li>حوّل المبلغ اللي كتبته لمسؤول الرحلة.</li><li>ادخل الموقع بكنيتك إذا نزلت الجداول.</li></ol></div></div></section>
+<section class="band soft" id="how"><div class="in"><div><h2>كيف تنضم؟</h2><ol><li>اضغط «أنا معكم» وأرسل الرسالة.</li><li>حوّل المبلغ اللي كتبته لمسؤول الرحلة.</li><li>إذا نزلت الجداول، ادخل بكنيتك مع اسم العائلة.</li></ol></div></div></section>
 <section class="band" id="soon"><div class="in"><h2>ينزل هنا قريبًا</h2><p class="lead">إذا اكتمل العدد نوزع كل شي، وتلقاه على نفس هالرابط.</p><ul>{''.join(f'<li><div><h3>{a}</h3><p>{b}</p></div><span>قريبًا</span></li>' for a,b in soon)}</ul></div></section>
 <div id="notify" hidden></div>
 <footer>حلقة حسان بن ثابت</footer>
@@ -209,7 +209,7 @@ if FORM:
 <section class="band" id="join"><div class="in">
 <div id="ja"><h2>معنا بالسفرة؟</h2><p>رسوم الطالب 500 ريال، وأي زيادة منك تروح لتغطية العجز.</p><form id="jf"><label><b>الاسم</b><input type="text" id="jname" autocomplete="name" maxlength="40"></label><label><b>الكنية</b><input type="text" id="jkunya" placeholder="أبو ..." autocomplete="off" maxlength="40"></label><label><b>كم بتحوّل؟ (ريال)</b><input type="text" id="jpay" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="500"></label><button>أنا معكم</button><p id="jerr" role="alert"></p></form></div>
 <div id="jc" hidden><h2 tabindex="-1">متأكد إنك معنا؟</h2><dl><dt>الاسم</dt><dd id="cn"></dd><dt>الكنية</dt><dd id="ck"></dd><dt>المبلغ</dt><dd id="cp"></dd></dl><button type="button" id="yes">تأكيد، أنا معكم</button><button type="button" class="alt" id="no">رجوع وتعديل</button><p id="cerr" role="alert"></p></div>
-<div id="jd" hidden><h2 tabindex="-1" id="dn"></h2><p>وصل اسمك لمسؤول الرحلة. احفظ كنيتك، بتدخل فيها الموقع إذا نزلت الجداول.</p><button type="button" class="alt" id="again">تسجيل شخص ثاني</button></div>
+<div id="jd" hidden><h2 tabindex="-1" id="dn"></h2><p>وصل اسمك لمسؤول الرحلة. إذا نزلت الجداول بتدخل الموقع بكنيتك مع اسم العائلة، مثل: أبو فهد العتيبي.</p><button type="button" class="alt" id="again">تسجيل شخص ثاني</button></div>
 </div>'''+html[b:]
     a=html.index('<script>',html.index('<footer>'));b=html.index('</script>',a)
     html=html[:a]+'''<script>
