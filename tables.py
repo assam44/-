@@ -6,16 +6,11 @@ STOPS=['الفجر','الظهر والعصر','المغرب والعشاء']
 # (يوم، وقفة): من مغرب الخميس إلى مغرب الاثنين في الطريق
 PR=[(0,2)]+[(d,s) for d in(1,2,3) for s in range(3)]+[(4,0),(4,1),(4,2)]
 def slots(n):
-    def sized(ev,lo,hi):
-        opts=[k*n for k in range(1,9) if lo*len(ev)<=k*n<=hi*len(ev)]
-        tot=min(opts,key=lambda t:abs(t-2.4*len(ev))) if opts else max(n,lo*len(ev))
-        q,r=divmod(tot,len(ev));order=sorted(range(len(ev)),key=lambda i:ev[i][0]!='العشاء')
-        big=set(order[:r]);return [e for i,e in enumerate(ev) for _ in range(q+(i in big))]
     e1=[(k,d,-1) for d in(1,2,3) for k in('الغداء','التسبيع بعد الغداء')]+[(k,d,-1) for d in range(4) for k in('العشاء','التسبيع بعد العشاء')]
     e2=[('القهوة والشاهي الصباحية',d,-1) for d in(1,2,3,4)]+[(k,d,-1) for d in range(4) for k in('القهوة والشاهي المسائية','الحلى')]
-    t2=sized(e2,2,3)
+    two=lambda ev:[e for e in ev for _ in range(2)]  # شخصين بالضبط لكل مهمة
     e4=[('كلمة',d,s) for d,s in PR]
-    return [sized(e1,2,3),t2,[(k,d,s) for d,s in PR for k in('إمام','مؤذن')],e4+[e4[i*len(e4)//max(1,n-len(e4))] for i in range(max(0,n-len(e4)))],[('المسابقة',d,-1) for d in range(5)]]
+    return [two(e1),two(e2),[(k,d,s) for d,s in PR for k in('إمام','مؤذن')],e4+[e4[i*len(e4)//max(1,n-len(e4))] for i in range(max(0,n-len(e4)))],two([('المسابقة',d,-1) for d in range(5)])]
 FOOD={'الغداء','التسبيع بعد الغداء','العشاء','التسبيع بعد العشاء'}
 BAD=[{'الغداء','التسبيع بعد الغداء'},{'العشاء','التسبيع بعد العشاء'},{'القهوة والشاهي المسائية','الحلى'}]
 def cost(it):

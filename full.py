@@ -54,7 +54,7 @@ fee=re.search(r"^FEE='(\d+)'",open(B+'/launch.py',encoding='utf8').read(),re.M)[
 steps=[('الخميس 7 يناير، بعد الظهر','التجمع عند جامع ابن القيم','كل واحد يروح لسيارته، والسواق يتأكد إن ركابه اكتملوا.'),('الخميس','الانطلاق من القصيم إلى الشرقية','نمشي سوا.'),('الخميس','وقفة المغرب والعشاء','في الطريق، نصلي جمعًا.'),('الخميس','الوصول إلى الشرقية','مكان السكن ينزل هنا قريبًا.'),('الاثنين 11 يناير، بعد الظهر','الرجعة إلى القصيم','نصلي الظهر والعصر ثم نمشي.')]
 stepsh=''.join(f'<li><span>{a}</span><h3>{b}</h3><p>{c}</p></li>' for a,b,c in steps)
 mapb=f'<a class="map" href="{e(MAP)}">افتح موقع جامع ابن القيم بالخرائط</a>' if MAP else '<p class="map off">رابط الموقع على الخرائط ينزل هنا قريبًا</p>'
-cult=table(['اليوم','مسؤول المسابقة'],[[DAYS[d],who('المسابقة',d,-1)] for d in range(5)])
+cult=table(['اليوم','مسؤولين المسابقة'],[[DAYS[d],who('المسابقة',d,-1)] for d in range(5)])
 S='<svg viewBox="0 0 64 64" aria-hidden="true">'
 IC=[S+'<path fill="#fff" d="M10 28h44v14a12 12 0 0 1-12 12H22a12 12 0 0 1-12-12z"/><path fill="#ffb23e" d="M8 20h48v7H8zM28 14h8v5h-8z"/><path fill="#fff" d="M3 31h6v7H3zM55 31h6v7h-6z"/><path fill="#9cc9c6" d="M42 28h12v14a12 12 0 0 1-12 12z"/></svg>',
 S+'<path fill="#fff" d="M22 20h20l-4 12c10 6 10 16 6 24H20c-5-8-4-18 6-24z"/><path fill="#ffb23e" d="M22 20l10-14 10 14z"/><path fill="none" stroke="#fff" stroke-width="5" d="M41 30c14-6 16 12 3 18"/><path fill="#fff" d="M24 32L6 22l3-5 18 8z"/><path fill="#9cc9c6" d="M36 32c8 6 8 16 4 24h4c4-8 4-18-6-24z"/></svg>',
@@ -184,7 +184,7 @@ page=head.replace('</head>',tcss+CSS)+f'''{'<p class="sample">معاينة: ال
 <section class="band dark v" id="home"><div class="frame hello"><p>حياك الله يا</p><h1 id="hiname"></h1><p>نورت الرحلة</p></div><div id="tiles">{tiles}</div><button id="out" type="button">مو أنا؟ غيّر الكنية</button><div id="notify" hidden></div></section>
 {tabs}
 <div class="v" id="tripv"><section class="band dark">{back}{ticket}</div>{mapb}</section><section class="band"><div class="in"><h2>سير الرحلة</h2><ol class="steps">{stepsh}</ol></div></section><section class="band soft"><div class="in"><h2>تقسيم السيارات</h2><div id="carlist">{cars}</div></div></section></div>
-<section class="band v" id="culture"><div class="in">{back}<h2>الثقافة</h2><p class="lead">كل يوم مسابقة، وكل يوم شخص يجهزها ويقدمها.</p><div class="frame todo" id="todo5"></div><h3 class="allh">جدول المسابقات</h3>{cult}</div></section>
+<section class="band v" id="culture"><div class="in">{back}<h2>الثقافة</h2><p class="lead">كل يوم مسابقة، وكل يوم اثنين يجهزونها ويقدمونها.</p><div class="frame todo" id="todo5"></div><h3 class="allh">جدول المسابقات</h3>{cult}</div></section>
 <section class="band v" id="daily"><div class="in">{back}<div class="top2"><h2>مهامي اليومية</h2><span id="dcount"></span></div><div class="bar"><i id="db"></i></div><div id="dlist"></div><p id="dmsg" role="status"></p>
 <label id="hbox"><b>وش العادة اللي بتلتزم فيها؟</b><input type="text" id="hname" maxlength="50" placeholder="مثال: أقرأ 5 صفحات" autocomplete="off"></label>
 <h3 class="allh">آخر 7 أيام</h3><div id="week"></div><p class="priv">تتجدد كل يوم الساعة 3 الفجر. محفوظة في جوالك أنت، وما يشوفها غيرك.</p></div></section>
