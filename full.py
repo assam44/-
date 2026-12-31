@@ -96,7 +96,7 @@ form{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}form input{border:2px 
 .hello{text-align:center;padding:14px 12px 20px;max-width:640px;margin:0 auto 26px}.hello p{font-size:20px}.hello h1{font-size:clamp(42px,13vw,72px);overflow-wrap:anywhere}
 #tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:760px;margin:auto}
 @media(min-width:700px){#tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
-#tiles button{aspect-ratio:1;background:#0b6e7c;color:#fff;border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-weight:400}
+#tiles button,#tiles a{aspect-ratio:1;text-decoration:none;background:#0b6e7c;color:#fff;border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-weight:400}
 #tiles button:active{background:#0d8391}#tiles svg{width:min(38%,76px)}
 #tiles b{font:700 clamp(17px,4.900vw,22px)/1.3 "Reem Kufi",Tahoma,sans-serif}#tiles span{color:#ffcf80;font-size:14px;line-height:1.4}
 #tiles .wide{grid-column:1/-1;aspect-ratio:auto;flex-direction:row;justify-content:start;text-align:start;gap:18px;padding:18px 20px;border:2px solid #ffb23e}#tiles .wide svg{width:58px;flex:none}#tiles .wide div{flex:1}#tiles .wide b{display:block;font-size:23px}
@@ -204,7 +204,7 @@ if(hot){hot.snapshot&&hot.snapshot(()=>({u:$('traveller').value}));hot.ready&&ho
 </script>'''.replace('__DUP__',json.dumps(DUP,ensure_ascii=False)).replace('__DAYS__',json.dumps(DAYS,ensure_ascii=False)).replace('__DL__',json.dumps(DAILY,ensure_ascii=False)).replace('__D__',json.dumps(data,ensure_ascii=False).replace('<','\\u003c'))
 page=head.replace('</head>',tcss+CSS)+f'''{'<p class="sample">معاينة: الأسماء والكنى والعدد أمثلة.</p>' if SAMPLE else ''}
 <section class="band dark v" id="login"><div class="in"><h2>وش كنيتك؟</h2><p>اكتبها عشان تدخل.</p><form id="lf"><input id="traveller" aria-label="الكنية" placeholder="أبو ..." autocomplete="off"><button>دخول</button></form><p id="err" role="alert"></p></div></section>
-<section class="band dark v" id="home"><div class="frame hello"><p>حياك الله يا</p><h1 id="hiname"></h1><p>نورت الرحلة</p></div><div id="tiles">{tiles}</div><button id="out" type="button">مو أنا؟ غيّر الكنية</button><div id="notify" hidden></div></section>
+<section class="band dark v" id="home"><div class="frame hello"><p>حياك الله يا</p><h1 id="hiname"></h1><p>نورت الرحلة</p></div><div id="tiles">{tiles}<a class="wide" href="awal.html">{S}<path fill="#ffb23e" d="M44 6a9 9 0 1 1 0 18 9 9 0 0 1 0-18z"/><path fill="#fff" d="M28 10v30H8C10 26 17 16 28 10zM32 16c8 6 13 14 14 24H32z"/><path fill="#9cc9c6" d="M4 44h56l-8 12H12z"/></svg><div><b>عن الرحلة</b><span>الفقرات والمتطلبات والأهداف والميزانية</span></div></a></div><button id="out" type="button">مو أنا؟ غيّر الكنية</button><div id="notify" hidden></div></section>
 {tabs}
 <div class="v" id="tripv"><section class="band soft"><div class="in">{back}<h2>تقسيم السيارات</h2><div id="carlist">{cars}</div></div></section><section class="band"><div class="in"><h2>سير الرحلة</h2><ol class="steps">{stepsh}</ol></div></section><section class="band dark">{ticket}</div>{mapb}</section></div>
 <section class="band v" id="culture"><div class="in">{back}<h2>الثقافة</h2><p class="lead">كل يوم مسابقة، وكل يوم اثنين يجهزونها ويقدمونها.</p><div class="frame todo" id="todo5"></div><h3 class="allh">جدول المسابقات</h3>{cult}</div></section>
@@ -220,7 +220,7 @@ page=head.replace('</head>',tcss+CSS)+f'''{'<p class="sample">معاينة: ال
 </html>
 '''
 page=re.sub(r'(<meta name="claude:search" content=")[^"]*',r'\1Arabic group-trip website for a study circle. Each traveller types their kunya nickname, gets a large welcome by name, then a personal daily habit checklist that renews each day and six big squares: four duty rosters (meals and washing-up, coffee and sweets, prayer and adhan, short talks), the trip route with car groups, and a culture page for contests. Each roster frames the traveller\'s own duties above the full table. Gulf-coast teal and sand look. Also: trip rota, duty roster.',page)
-open(B+'/full.html','w',encoding='utf8').write(page)
+open(B+'/full.html','w',encoding='utf8').write(page);open(B+'/index.html','w',encoding='utf8').write(page)
 with P() as p:
     b=p.chromium.launch();g=b.new_page(viewport={'width':390,'height':844});g.on('pageerror',lambda x:print('ERR',x));U='file://'+B+'/full.html'
     g.goto(U,wait_until='domcontentloaded');g.wait_for_timeout(400);g.screenshot(path='/tmp/1.png',full_page=True)

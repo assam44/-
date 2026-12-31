@@ -1,4 +1,4 @@
-# يبني نسخة التدشين: index.html و trip.pdf و cover.jpg. غيّر القيم هنا فقط
+# يبني صفحة «عن الرحلة» (التدشين بدون التسجيل): awal.html و trip.pdf و cover.jpg. الصفحة الرئيسية index.html من full.py. غيّر القيم هنا فقط
 import re,os,base64
 from playwright.sync_api import sync_playwright as P
 NAME='أُوال'
@@ -91,18 +91,19 @@ ROADJS='''<script>
 # رأس التدشين: الاسم ثم الشعار. launch.html يبقى برأسه القديم لأن النسخة الثانية تاخذ منه
 PAGES='''<style>
 .pg body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}.pg #top{flex:none}
-.pg .band:not(.on),.pg .poster:not(.on),.pg:not([data-g="5"]) footer,.pg:not([data-g="5"]) #notify{display:none}
+.pg .band:not(.on),.pg .poster:not(.on),.pg:not([data-g="4"]) footer,.pg:not([data-g="4"]) #notify{display:none}
 .pg .band.on{flex:1 0 auto}.pg .band.on:has(+.band.on){flex:none}
 .pg .poster.on{flex:1 0 auto}.pg .poster img{aspect-ratio:864/1040;object-fit:cover;object-position:bottom}
 .pg:not([data-g="0"]) #top .top{padding-block:10px}.pg:not([data-g="0"]) #top .top::after{display:none}.pg:not([data-g="0"]) #top img{height:84px}
 #nav{display:none}.pg #nav{display:flex;gap:10px;position:sticky;bottom:0;z-index:5;background:#042a34;padding:12px max(4vw,14px) calc(12px + env(safe-area-inset-bottom,0px))}
 #next{flex:1;min-height:62px;font-size:24px;border-radius:12px}#prev{background:none;color:#fff;border:1px solid #7fc4c2;border-radius:12px;font-size:17px}
-#nav [hidden]{display:none}.pg[data-g="5"] #prev{flex:1;min-height:54px}
+#mine{display:grid;place-items:center;padding:0 18px;min-height:54px;background:#0b6e7c;color:#fff;text-decoration:none;font-weight:600;font-size:18px;border-radius:12px}.pg[data-g="4"] #mine{flex:1;background:var(--sun);color:#0b2a31;font-size:21px}
+#nav [hidden]{display:none}
 </style><script>document.documentElement.classList.add('pg');document.documentElement.dataset.g=0</script>'''
-NAV='''<div id="nav"><button type="button" id="prev" hidden>السابق</button><button type="button" id="next">التالي</button></div>
+NAV='''<div id="nav"><button type="button" id="prev" hidden>السابق</button><button type="button" id="next">التالي</button><a id="mine" href="./">جداولي</a></div>
 <script>
 {
-const G=[['.poster'],['#front','.need'],['.act.sea'],['.act.land'],['#budget'],['#join','#how','#soon']],E=document.documentElement;
+const G=[['.poster'],['#front','.need'],['.act.sea'],['.act.land'],['#budget']],E=document.documentElement;
 const go=n=>{n=Math.max(0,Math.min(G.length-1,n));E.dataset.g=n;
  document.querySelectorAll('.poster,.band').forEach(e=>e.classList.toggle('on',G[n].some(q=>e.matches(q))));
  document.getElementById('prev').hidden=n===0;document.getElementById('next').hidden=n===G.length-1;scrollTo(0,0)};
@@ -238,9 +239,13 @@ html=html.replace('</header>','</header>\n<div class="poster on"><img src="awal.
 # التذكرة تبقى في نسخة السفرة بس
 html,_n=_r.subn(r'<style>\s*#trip\{.*?</style>\s*',lambda m:m[0].replace('#trip{background:var(--deep)}',''),html,count=1,flags=_r.S)
 html,_n=_r.subn(r'<section class="band" id="trip">.*?</section>\n?','',html,count=1,flags=_r.S);assert _n==1
-open(B+'/index.html','w',encoding='utf8').write(html)
+# التسجيل انقفل: نشيل خانته وخطواتها و«ينزل قريبًا»
+for _i in('join','how','soon'):
+    html,_n=_r.subn(r'<section class="[^"]*" id="%s">.*?</section>\n?'%_i,'',html,count=1,flags=_r.S);assert _n==1,_i
+html,_n=_r.subn(r'<script>(?:(?!</script>).)*?jname.*?</script>\n?','',html,count=1,flags=_r.S);assert _n==1
+open(B+'/awal.html','w',encoding='utf8').write(html)
 with P() as p:
-    b=p.chromium.launch();F='file://'+B+'/index.html'
+    b=p.chromium.launch();F='file://'+B+'/awal.html'
     from PIL import Image
     c=Image.open(B+'/awal.webp').convert('RGB');k=c.width/864;c=c.crop((0,int(98*k),c.width,int(626*k)));c=c.resize((round(c.width*630/c.height),630),Image.LANCZOS);o=Image.new('RGB',(1200,630),(254,254,254));o.paste(c,((1200-c.width)//2,0));o.save(B+'/cover.jpg',quality=88)
     g=b.new_page(viewport={'width':430,'height':900});g.goto(F,wait_until='domcontentloaded');g.wait_for_timeout(600);g.emulate_media(media='screen');g.evaluate("document.documentElement.classList.remove('pg')")
