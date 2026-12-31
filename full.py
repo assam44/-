@@ -22,7 +22,11 @@ def move(k,d,x,y):
     p,q=A[NAMES.index(x)],A[NAMES.index(y)];t=[z for z in p if z[0]==k and DAYS[z[1]]==d];assert len(t)==1 and t[0] not in q,(k,d,x,y);p.remove(t[0]);q.append(t[0])
 for m in [('التسبيع بعد العشاء','السبت','أبو حاتم','أبو جواد'),
 ('العشاء','الجمعة','أبو حاتم','أبو محمد الصمعاني'),('الغداء','الجمعة','أبو محمد الصمعاني','أبو حاتم'),
-('المسابقة','السبت','أبو حاتم','أبو عبدالله'),('المسابقة','الاثنين','أبو عبدالله','أبو حاتم')]:move(*m)
+('المسابقة','السبت','أبو حاتم','أبو عبدالله'),('المسابقة','الاثنين','أبو عبدالله','أبو حاتم'),
+('الغداء','الجمعة','أبو صالح البريدي','أبو ياسر'),('الغداء','الأحد','أبو ياسر','أبو صالح البريدي'),
+('المسابقة','الاثنين','أبو حاتم','أبو ياسر'),('المسابقة','الخميس','أبو ياسر','أبو حاتم'),
+('المسابقة','الاثنين','أبو ماجد','أبو ثابت'),('المسابقة','الخميس','أبو ثابت','أبو ماجد')]:move(*m)
+_h,_b=(A[NAMES.index(n)] for n in('أبو حاتم','أبو صالح البريدي'));assert not {x[:3] for x in _h}&{x[:3] for x in _b}  # ما يجتمعون بمهمة
 check([A[i] for i in _w])
 ALL=[(NAMES[i],NAMES[i]) for i in range(N)]
 def norm(s):
@@ -103,7 +107,7 @@ form{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}form input{border:2px 
 #week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px;text-align:center;font-size:13px}#week div{background:var(--soft);border-radius:8px;padding:8px 2px}#week b{display:block;font-size:18px}#week .full{background:#0b6e7c;color:#fff}#week .now{outline:2px solid #ffb23e}
 .priv{color:var(--mute);font-size:15px;margin-top:20px}
 #out{display:block;margin:24px auto 0;background:none;color:#fff;border:1px solid #7fc4c2}
-.back{margin-bottom:20px}html:not(.js) .back,html:not(.js) .todo{display:none}
+.back{position:fixed;inset:auto 0 0;z-index:5;width:100%;min-height:72px;padding-bottom:env(safe-area-inset-bottom,0px);border-radius:14px 14px 0 0;font-size:24px;box-shadow:0 -4px 0 #073f4c}.js[data-v=sub] body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}html:not(.js) .back,html:not(.js) .todo{display:none}
 .todo{padding:12px clamp(12px,3vw,24px)}.todo h3{color:#ffcf80}
 .todo label{display:flex;gap:12px;align-items:center;min-height:56px;border-bottom:1px solid #2f8b97;cursor:pointer}.todo label:last-child{border:0}
 .todo b{font-size:19px}.todo span span{display:block;color:#cdeae7;font-size:15px}
