@@ -17,6 +17,13 @@ KF=[(x.lstrip('*')+'|').split('|')[:2] for x in RAW];CNT=[sum(k==q for q,_ in KF
 NAMES=[f'{k} {f}'.strip() for k,f in KF];N=len(RAW)
 _w=[i for i in range(N) if not SUP[i]];_a=assign(len(_w));check(_a);A=[[] for _ in range(N)]
 for i,t in zip(_w,_a):A[i]=t
+# تعديلات يدوية بعد التوزيع: (المهمة، اليوم، من، إلى)
+def move(k,d,x,y):
+    p,q=A[NAMES.index(x)],A[NAMES.index(y)];t=[z for z in p if z[0]==k and DAYS[z[1]]==d];assert len(t)==1 and t[0] not in q,(k,d,x,y);p.remove(t[0]);q.append(t[0])
+for m in [('التسبيع بعد العشاء','السبت','أبو حاتم','أبو جواد'),
+('العشاء','الجمعة','أبو حاتم','أبو محمد الصمعاني'),('الغداء','الجمعة','أبو محمد الصمعاني','أبو حاتم'),
+('المسابقة','السبت','أبو حاتم','أبو عبدالله'),('المسابقة','الاثنين','أبو عبدالله','أبو حاتم')]:move(*m)
+check([A[i] for i in _w])
 ALL=[(NAMES[i],NAMES[i]) for i in range(N)]
 def norm(s):
     s=re.sub('[\u064b-\u0652\u0640\\s]','',s);s=re.sub('[أإآ]','ا',s).replace('ى','ي').replace('ة','ه');return re.sub('^(ابو|ابا|ابي)','',s)
