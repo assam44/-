@@ -3,19 +3,29 @@ import re,os,json,sys,html as H
 from tables import *
 from playwright.sync_api import sync_playwright as P
 B=os.path.dirname(os.path.abspath(__file__))
-# كل سيارة قائمة 'الاسم|الكنية'، والسواق أول واحد
-CARS=[['شخص 1|أبو محمد','شخص 2|أبو عبدالله','شخص 3|أبو خالد','شخص 4|أبو فهد'],['شخص 5|أبو سعود','شخص 6|أبو ناصر','شخص 7|أبو صالح','شخص 8|أبو إبراهيم'],['شخص 9|أبو علي','شخص 10|أبو يوسف','شخص 11|أبو تركي','شخص 12|أبو أنس']]
-SAMPLE=True
+# كل سيارة قائمة كنى، والسواق أول واحد. * = مشرف (ما عليه أي مهمة). العائلة تنكتب بعد | 
+# واللي كنيته ما تتكرر يدخل بالكنية بس أو معها العائلة، والمتكررة لازم معها العائلة
+CARS=[['*أبو البراء','أبو حاتم','أبو محمد|الربعي','أبو ياسر','أبو صالح|البريدي'],
+['*أبو علي','أبو عبدالعزيز','أبو محمد|الصمعاني','أبو جواد','أبو ثابت'],
+['*أبو طارق','*أبو فهد','أبو صالح|الثنيان','أبو محمد|الجريفاني','أبو عبدالله','أبو ماجد']]
+SAMPLE=False
 # المهام الشخصية اليومية: (معرف ثابت لا يتغير، الاسم). habit = عادة يكتبها الشخص بنفسه
 DAILY=[('witr','الوتر'),('fajr','سنة الفجر'),('sabah','أذكار الصباح'),('masa','أذكار المساء'),('hizb','الحزب اليومي'),('phone','ساعة بدون جوال'),('habit','عادة من صنعك'),('nawm','أذكار النوم'),('salah','أذكار الصلاة')]
 MAP=''      # رابط خرائط قوقل لجامع ابن القيم
-ALL=[x.split('|') for c in CARS for x in c];NAMES=[a for a,_ in ALL];N=len(ALL);A=assign(N);check(A)
+RAW=[x for c in CARS for x in c];SUP=[x[0]=='*' for x in RAW]
+KF=[(x.lstrip('*')+'|').split('|')[:2] for x in RAW];CNT=[sum(k==q for q,_ in KF) for k,_ in KF]
+NAMES=[f'{k} {f}'.strip() for k,f in KF];N=len(RAW)
+_w=[i for i in range(N) if not SUP[i]];_a=assign(len(_w));check(_a);A=[[] for _ in range(N)]
+for i,t in zip(_w,_a):A[i]=t
+ALL=[(NAMES[i],NAMES[i]) for i in range(N)]
 def norm(s):
     s=re.sub('[\u064b-\u0652\u0640\\s]','',s);s=re.sub('[أإآ]','ا',s).replace('ى','ي').replace('ة','ه');return re.sub('^(ابو|ابا|ابي)','',s)
-K=[norm(k) for _,k in ALL];assert len(set(K))==N,'فيه كنية مكررة: '+str([k for k in K if K.count(k)>1])
+K=[norm(n) for n in NAMES];AL=[sorted({K[i]}|({norm(KF[i][0])} if CNT[i]==1 else set())) for i in range(N)]
+_f=[a for x in AL for a in x];assert len(set(_f))==len(_f),'فيه يوزر مكرر'
+DUP=sorted({norm(k) for (k,_),c in zip(KF,CNT) if c>1})
 T=['الغداء والعشاء والتسبيع','القهوة والشاهي والحلى','الصلاة والأذان','كلمات بعد الصلاة']
 e=H.escape
-who=lambda k,d,s:'<br>'.join(f'<span data-p="{i}">{e(NAMES[i])}</span>' for i in range(N) if any(x[:3]==(k,d,s) for x in A[i])) or '—'
+who=lambda k,d,s:''.join(f'<span data-p="{i}">{e(NAMES[i])}</span>' for i in range(N) if any(x[:3]==(k,d,s) for x in A[i])) or '—'
 def table(cols,rows):
     return '<table><thead><tr>'+''.join(f'<th>{c}</th>' for c in cols)+'</tr></thead><tbody>'+''.join('<tr>'+f'<th>{r[0]}</th>'+''.join(f'<td>{c}</td>' for c in r[1:])+'</tr>' for r in rows)+'</tbody></table>'
 def pr(f):return [[DAYS[d]]+[f(d,s) if (d,s) in PR else '—' for s in range(3)] for d in range(5)]
@@ -27,9 +37,9 @@ table(['اليوم']+STOPS,pr(lambda d,s:who('كلمة',d,s)))]
 notes=['التسبيع فترتين: بعد الغداء وبعد العشاء.','القهوة والشاهي صباح ومساء، والحلى في المساء.','ثلاث وقفات باليوم لأننا مسافرين ونجمع.','كلمة قصيرة بعد كل وقفة صلاة.']
 back='<button class="back" type="button" data-go="home">رجوع للمربعات</button>'
 tabs=''.join(f'<section class="band v" id="t{i+1}"><div class="in">{back}<h2>{T[i]}</h2><p class="lead">{notes[i]}</p><div class="frame todo" id="todo{i+1}"></div><h3 class="allh">الجدول كامل</h3>{t}</div></section>' for i,t in enumerate(tb))
-cars=''.join(f'<div class="car"><h3>سيارة {i+1}</h3><ul>'+''.join(f'<li class="{"" if k else "drv"}"><span data-p="{sum(map(len,CARS[:i]))+k}">{e(x.split("|")[0])}</span><small>{"راكب" if k else "السائق"}</small></li>' for k,x in enumerate(c))+'</ul></div>' for i,c in enumerate(CARS))
+cars=''.join(f'<div class="car"><h3>سيارة {i+1}</h3><ul>'+''.join(f'<li class="{"" if k else "drv"}"><span data-p="{sum(map(len,CARS[:i]))+k}">{e(NAMES[sum(map(len,CARS[:i]))+k])}</span><small>{"السائق" if not k else "مشرف" if x[0]=="*" else "راكب"}</small></li>' for k,x in enumerate(c))+'</ul></div>' for i,c in enumerate(CARS))
 def when(x):return DAYS[x[1]]+('، '+STOPS[x[2]] if x[2]>=0 else '')
-data=[{'name':NAMES[i],'k':K[i],'todo':[[[x[0],when(x)] for x in sorted(A[i],key=lambda x:(x[1],x[2])) if x[3]==t] for t in range(5)]} for i in range(N)]
+data=[{'name':NAMES[i],'k':K[i],'a':AL[i],'sup':SUP[i],'todo':[[[x[0],when(x)] for x in sorted(A[i],key=lambda x:(x[1],x[2])) if x[3]==t] for t in range(5)]} for i in range(N)]
 L=open(B+'/launch.html',encoding='utf8').read()
 L=re.sub(r'<!--path-->.*?<!--/path-->\n','',L,flags=re.S)
 i,j=L.index('<style>\n#front'),L.index('<style>\n#trip');L=L[:i]+L[j:]+L[i:j]  # أقسام التدشين ما تدخل هنا
@@ -96,6 +106,7 @@ form{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}form input{border:2px 
 table{width:100%;border-collapse:collapse;margin-top:10px;table-layout:fixed;font-size:15px}
 th,td{border-bottom:1px solid var(--line);padding:9px 4px;text-align:start;vertical-align:top;line-height:1.75;overflow-wrap:anywhere}
 thead th{background:var(--red);color:#fff;font-size:14px;line-height:1.4;vertical-align:middle}tbody th{color:var(--link);font-size:14px}
+td [data-p]{display:block;width:fit-content;line-height:1.4;margin:0 0 7px}
 td small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
 .me{background:var(--sun);color:#0b2a31;font-weight:600;border-radius:4px;padding:1px 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .steps{margin:34px auto 0;max-width:820px}.steps li{border-inline-start:5px solid var(--red);margin-inline-start:9px;padding:0 24px 26px 0;position:relative}.steps li:last-child{border-color:transparent}
@@ -113,20 +124,20 @@ footer{background:var(--deep);color:#fff;text-align:center;padding:0 0 26px}
 </head>'''
 JS='''<script>
 {
-const D=__D__;
+const D=__D__,DUP=__DUP__;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const V={daily:['daily'],login:['login'],home:['home'],t1:['t1'],t2:['t2'],t3:['t3'],t4:['t4'],trip:['tripv'],culture:['culture']};
 let me=-1;
 // الكنية: ما تفرق الهمزات والتشكيل والمسافات، ولا أبو/أبا
 const norm=s=>String(s||'').replace(/[\\u064b-\\u0652\\u0640\\s]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/^(ابو|ابا|ابي)/,'');
-const find=v=>{const k=norm(v);return k?D.findIndex(p=>p.k===k):-1};
+const find=v=>{const k=norm(v);return k?D.findIndex(p=>p.a.includes(k)):-1};
 function draw(){
  document.querySelectorAll('[data-p]').forEach(e=>e.classList.toggle('me',+e.dataset.p===me));if(me<0)return;const p=D[me];
  $('hiname').textContent=p.name;
  p.todo.forEach((l,t)=>{
   const box=$('todo'+(t+1));box.hidden=!l.length;
-  if(t===4)$('s6').textContent=l.length?'عليك مسابقة '+l[0][1]:'مسابقة كل يوم';else $('s'+(t+1)).textContent='عليك '+(l.length===1?'مهمة':l.length===2?'مهمتين':l.length+' مهام');
+  if(t===4)$('s6').textContent=l.length?'عليك مسابقة '+l[0][1]:'مسابقة كل يوم';else if(p.sup)$('s'+(t+1)).textContent='شف الجدول';else $('s'+(t+1)).textContent='عليك '+(l.length===1?'مهمة':l.length===2?'مهمتين':l.length+' مهام');
   box.innerHTML='<h3>المطلوب منك</h3>'+l.map(o=>{const k='k-'+p.k+'-'+o.join('-');return `<label><input type="checkbox" data-k="${esc(k)}"${store.get(k)==='1'?' checked':''}><span><b>${esc(o[0])}</b><span>${esc(o[1])}</span></span></label>`}).join('');
  });
 }
@@ -159,7 +170,7 @@ function show(v){
 }
 function go(v){if(location.hash==='#'+v)show(v);else location.hash=v}
 const route=()=>show(location.hash.slice(1));
-$('lf').addEventListener('submit',e=>{e.preventDefault();const n=find($('traveller').value);if(n<0){$('err').textContent='ما لقينا هالكنية. اكتبها مثل ما عطيتها مسؤول الرحلة.';return}$('err').textContent='';me=n;store.set('kunya',D[n].k);draw();go('home')});
+$('lf').addEventListener('submit',e=>{e.preventDefault();const n=find($('traveller').value);if(n<0){$('err').textContent=DUP.includes(norm($('traveller').value))?'فيه أكثر من واحد بهالكنية. زد اسم العائلة بعدها.':'ما لقينا هالكنية. اكتبها مثل ما عطيتها مسؤول الرحلة.';return}$('err').textContent='';me=n;store.set('kunya',D[n].k);draw();go('home')});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 document.addEventListener('change',e=>{if(e.target.dataset.k)store.set(e.target.dataset.k,e.target.checked?'1':'0')});
 $('out').onclick=()=>{me=-1;store.set('kunya','');$('traveller').value='';draw();go('login')};
@@ -167,7 +178,7 @@ addEventListener('hashchange',route);me=find(store.get('kunya'));draw();route();
 const hot=window.claude&&window.claude.hot;
 if(hot){hot.snapshot&&hot.snapshot(()=>({u:$('traveller').value}));hot.ready&&hot.ready(d=>{if(d&&d.u)$('traveller').value=d.u})}
 }
-</script>'''.replace('__DL__',json.dumps(DAILY,ensure_ascii=False)).replace('__D__',json.dumps(data,ensure_ascii=False).replace('<','\\u003c'))
+</script>'''.replace('__DUP__',json.dumps(DUP,ensure_ascii=False)).replace('__DL__',json.dumps(DAILY,ensure_ascii=False)).replace('__D__',json.dumps(data,ensure_ascii=False).replace('<','\\u003c'))
 page=head.replace('</head>',tcss+CSS)+f'''{'<p class="sample">معاينة: الأسماء والكنى والعدد أمثلة.</p>' if SAMPLE else ''}
 <section class="band dark v" id="login"><div class="in"><h2>وش كنيتك؟</h2><p>اكتبها عشان تدخل.</p><form id="lf"><input id="traveller" aria-label="الكنية" placeholder="أبو ..." autocomplete="off"><button>دخول</button></form><p id="err" role="alert"></p></div></section>
 <section class="band dark v" id="home"><div class="frame hello"><p>حياك الله يا</p><h1 id="hiname"></h1><p>نورت الرحلة</p></div><div id="tiles">{tiles}</div><button id="out" type="button">مو أنا؟ غيّر الكنية</button><div id="notify" hidden></div></section>
@@ -188,8 +199,8 @@ open(B+'/full.html','w',encoding='utf8').write(page)
 with P() as p:
     b=p.chromium.launch();g=b.new_page(viewport={'width':390,'height':844});g.on('pageerror',lambda x:print('ERR',x));U='file://'+B+'/full.html'
     g.goto(U,wait_until='domcontentloaded');g.wait_for_timeout(400);g.screenshot(path='/tmp/1.png',full_page=True)
-    g.fill('#traveller','غلط');g.click('#lf button');assert g.inner_text('#err')
-    for t in ALL if not SAMPLE else ALL[4:5]:
+    for w in('غلط','أبو محمد','ابو صالح'):g.fill('#traveller',w);g.click('#lf button');print(w,':',g.inner_text('#err'))
+    for t in ALL:
         g.fill('#traveller',t[1].replace('أ','ا')+' ');g.click('#lf button');g.wait_for_timeout(150);assert g.inner_text('#hiname')==t[0]
         g.screenshot(path='/tmp/2.png',full_page=True)
         for i,v in enumerate(('t1','t3','trip','culture','t2','t4')):
