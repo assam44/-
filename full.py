@@ -75,8 +75,8 @@ S+'<path fill="#fff" d="M12 34c0-12 14-14 18-24 4 10 18 12 18 24v22H12z"/><path 
 S+'<path fill="#fff" d="M8 10h48v32H34L20 55V42H8z"/><path fill="#0b6e7c" d="M16 19h32v4H16zM16 28h22v4H16z"/><path fill="#ffb23e" d="M42 27h6v6h-6z"/></svg>',
 S+'<path fill="#fff" d="M24 8h16l18 48H6z"/><path fill="#0b6e7c" d="M30 12h4v8h-4zM29.500 26h5v10h-5zM29 42h6v14h-6z"/><path fill="#ffb23e" d="M50 4a9 9 0 0 1 9 9c0 6-9 14-9 14s-9-8-9-14a9 9 0 0 1 9-9z"/><circle cx="50" cy="13" r="3.500" fill="#0b2a31"/></svg>',
 S+'<path fill="#ffb23e" d="M18 8h28v14c0 10-6 17-14 17s-14-7-14-17z"/><path fill="none" stroke="#ffb23e" stroke-width="4" d="M18 13H8c0 10 5 15 11 15M46 13h10c0 10-5 15-11 15"/><path fill="#fff" d="M29 38h6v9h-6zM20 47h24v9H20z"/><path fill="#fff" d="M32 13l2.500 5 5.500.6-4 3.800 1 5.400-5-2.600-5 2.600 1-5.400-4-3.800 5.500-.6z"/></svg>']
-TI=[(f't{i+1}',T[i]) for i in range(4)]+[('trip','سير الرحلة'),('culture','الثقافة')]
-sub=['','','','','التجمع والسيارات','المسابقات']
+TI=[(f't{i+1}',T[i]) for i in range(4)]+[('trip','تقسيم السيارات'),('culture','الثقافة')]
+sub=['','','','','السيارات وسير الرحلة','المسابقات']
 tiles=''.join(f'<button type="button" data-go="{v}">{IC[i]}<b>{n}</b><span id="s{i+1}">{sub[i]}</span></button>' for i,(v,n) in enumerate(TI))
 tiles='<button type="button" class="wide" data-go="daily">'+S+'<path fill="#fff" d="M12 8h40v50H12z"/><path fill="#ffb23e" d="M22 4h20v9H22z"/><path fill="none" stroke="#0b6e7c" stroke-width="4" d="M18 25l4 4 7-8M18 42l4 4 7-8"/><path fill="#9cc9c6" d="M34 23h13v4H34zM34 40h13v4H34z"/></svg><div><b>مهامي اليومية</b><span id="s7"></span><i class="bar"><i id="b7"></i></i></div></button>'+tiles
 CSS='''<style>
@@ -107,7 +107,8 @@ form{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}form input{border:2px 
 #dlist label:has(:checked){background:var(--sun);color:#0b2a31}
 #hbox b{display:block}#hbox input{width:100%;border:2px solid #0b6e7c;background:#fff;color:#0b2a31;padding:0 14px;font-size:17px;margin-top:6px}#hbox{margin-top:24px;display:block}
 #dmsg{min-height:1.7em;margin-top:14px;font-weight:600;font-size:18px;color:var(--link)}
-#week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px;text-align:center;font-size:13px}#week div{background:var(--soft);border-radius:8px;padding:8px 2px}#week b{display:block;font-size:18px}#week .full{background:#0b6e7c;color:#fff}#week .now{outline:2px solid #ffb23e}
+#week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0 14px}#week button{background:var(--chip);color:var(--ink);padding:8px 2px;min-height:62px;font-size:14px;font-weight:600;line-height:1.3;border:2px solid transparent}#week b{display:block;font-size:16px;margin-top:2px}#week .full{background:#0b6e7c;color:#fff}#week button[aria-pressed=true]{border-color:#ffb23e;background:var(--sun);color:#0b2a31}#week button:disabled{opacity:.5;cursor:default}
+#dlock{text-align:center;padding:30px 16px;margin-top:18px}#dlock svg{width:84px}#dlock h3{font-size:26px;margin:10px 0 4px}#dlock[hidden],#dopen[hidden]{display:none}#tiles .wide.lock{border-color:#7fc4c2;background:#0a4f5c}#tiles .wide.lock .bar{display:none}
 .priv{color:var(--mute);font-size:15px;margin-top:20px}
 #out{display:block;margin:24px auto 0;background:none;color:#fff;border:1px solid #7fc4c2}
 .back{position:fixed;inset:auto 0 0;z-index:5;width:100%;min-height:72px;padding-bottom:env(safe-area-inset-bottom,0px);border-radius:14px 14px 0 0;font-size:24px;box-shadow:0 -4px 0 #073f4c}.js[data-v=sub] body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}html:not(.js) .back,html:not(.js) .todo{display:none}
@@ -155,27 +156,32 @@ function draw(){
   box.innerHTML='<h3>المطلوب منك</h3>'+l.map(o=>{const k='k-'+p.k+'-'+o.join('-');return `<label><input type="checkbox" data-k="${esc(k)}"${store.get(k)==='1'?' checked':''}><span><b>${esc(o[0])}</b><span>${esc(o[1])}</span></span></label>`}).join('');
  });
 }
-// المهام اليومية: يبدأ يوم جديد الساعة 3 الفجر، فأذكار النوم بعد نص الليل تنحسب لليوم اللي قبله
-const DL=__DL__,WD=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
-const dayOf=back=>{const n=new Date(Date.now()-3*36e5);return new Date(n.getFullYear(),n.getMonth(),n.getDate()-back)};
-const dk=d=>'d-'+D[me].k+'-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+// المهام اليومية: مقفلة لين ظهر الخميس 7 يناير بتوقيت السعودية، ثم 5 أيام. اليوم يبدأ 3 الفجر (= منتصف الليل UTC)
+const DL=__DL__,TD=__DAYS__,T0=Date.UTC(2027,0,7),OPEN=T0+9*36e5;
+const opened=()=>Date.now()>=OPEN,today=()=>Math.max(0,Math.min(TD.length-1,Math.floor((Date.now()-T0)/864e5)));
+let sel=-1,shown='';
+const dk=d=>'d-'+D[me].k+'-2027-1-'+(7+d);
 const got=d=>{try{const a=JSON.parse(store.get(dk(d))||'[]');return Array.isArray(a)?DL.map(x=>x[0]).filter(i=>a.includes(i)):[]}catch(e){return []}};
-const hk=()=>'habit-'+D[me].k;let shown='';
+const hk=()=>'habit-'+D[me].k,state=()=>me+'/'+opened()+'/'+today();
 function stats(){
- const n=got(dayOf(0)).length,t=DL.length;
- $('s7').textContent=n===t?'كملت يومك':'سويت '+n+' من '+t+' اليوم';$('b7').style.width=$('db').style.width=n/t*100+'%';
- $('dcount').textContent=n+' من '+t;$('dmsg').textContent=n===t?'ما شاء الله، كملت يومك.':'';
- $('week').innerHTML=[6,5,4,3,2,1,0].map(b=>{const d=dayOf(b),c=got(d).length;return `<div class="${c===t?'full':''}${b?'':' now'}">${b?WD[d.getDay()]:'اليوم'}<b>${c}</b></div>`}).join('');
+ const t=DL.length,o=opened(),n=o?got(today()).length:0,c=o?got(sel).length:0;
+ $('s7').textContent=!o?'مقفلة، تفتح ظهر الخميس 7 يناير':n===t?'كملت يومك':'سويت '+n+' من '+t+' اليوم';$('b7').style.width=n/t*100+'%';$('db').style.width=c/t*100+'%';
+ $('dcount').textContent=o?c+' من '+t:'';$('dmsg').textContent=o&&c===t?'ما شاء الله، كملت يوم '+TD[sel]+'.':'';
+ $('week').innerHTML=TD.map((x,d)=>`<button type="button" data-day="${d}" aria-pressed="${d===sel}"${d>today()?' disabled':''} class="${o&&got(d).length===t?'full':''}">${x}<b>${d>today()?'—':got(d).length+'/'+t}</b></button>`).join('');
 }
 function daily(){
- if(me<0)return;const d=dayOf(0),g=got(d),h=store.get(hk())||'';shown=dk(d);
+ if(me<0)return;const o=opened();if(shown!==state()||sel<0)sel=today();shown=state();
+ $('dlock').hidden=o;$('dopen').hidden=!o;document.querySelector('.wide').classList.toggle('lock',!o);
+ if(o){const g=got(sel),h=store.get(hk())||'';
  $('dlist').innerHTML=DL.map(([i,n])=>`<label><input type="checkbox" data-d="${i}"${g.includes(i)?' checked':''}><span${i==='habit'?' id="hl"':''}>${esc(i==='habit'&&h?h:n)}</span></label>`).join('');
- if(document.activeElement!==$('hname'))$('hname').value=h;stats();
+ if(document.activeElement!==$('hname'))$('hname').value=h;}
+ stats();
 }
-$('dlist').addEventListener('change',e=>{const i=e.target.dataset.d;if(!i)return;if(shown!==dk(dayOf(0)))return daily();const a=got(dayOf(0)).filter(x=>x!==i);if(e.target.checked)a.push(i);store.set(shown,JSON.stringify(a));stats()});
+$('week').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b&&!b.disabled){sel=+b.dataset.day;daily()}});
+$('dlist').addEventListener('change',e=>{const i=e.target.dataset.d;if(!i)return;const a=got(sel).filter(x=>x!==i);if(e.target.checked)a.push(i);store.set(dk(sel),JSON.stringify(a));stats()});
 $('hname').addEventListener('input',e=>{const v=e.target.value.trim();store.set(hk(),v);$('hl').textContent=v||DL.find(x=>x[0]==='habit')[1]});
-const fresh=()=>{if(me>=0&&shown!==dk(dayOf(0)))daily()};
-setInterval(fresh,30000);document.addEventListener('visibilitychange',fresh);
+const fresh=()=>{if(me>=0&&shown!==state())daily()};
+setInterval(fresh,20000);document.addEventListener('visibilitychange',fresh);
 function show(v){
  daily();
  if(me<0)v='login';else if(!V[v]||v==='login')v='home';
@@ -192,16 +198,18 @@ addEventListener('hashchange',route);me=find(store.get('kunya'));draw();route();
 const hot=window.claude&&window.claude.hot;
 if(hot){hot.snapshot&&hot.snapshot(()=>({u:$('traveller').value}));hot.ready&&hot.ready(d=>{if(d&&d.u)$('traveller').value=d.u})}
 }
-</script>'''.replace('__DUP__',json.dumps(DUP,ensure_ascii=False)).replace('__DL__',json.dumps(DAILY,ensure_ascii=False)).replace('__D__',json.dumps(data,ensure_ascii=False).replace('<','\\u003c'))
+</script>'''.replace('__DUP__',json.dumps(DUP,ensure_ascii=False)).replace('__DAYS__',json.dumps(DAYS,ensure_ascii=False)).replace('__DL__',json.dumps(DAILY,ensure_ascii=False)).replace('__D__',json.dumps(data,ensure_ascii=False).replace('<','\\u003c'))
 page=head.replace('</head>',tcss+CSS)+f'''{'<p class="sample">معاينة: الأسماء والكنى والعدد أمثلة.</p>' if SAMPLE else ''}
 <section class="band dark v" id="login"><div class="in"><h2>وش كنيتك؟</h2><p>اكتبها عشان تدخل.</p><form id="lf"><input id="traveller" aria-label="الكنية" placeholder="أبو ..." autocomplete="off"><button>دخول</button></form><p id="err" role="alert"></p></div></section>
 <section class="band dark v" id="home"><div class="frame hello"><p>حياك الله يا</p><h1 id="hiname"></h1><p>نورت الرحلة</p></div><div id="tiles">{tiles}</div><button id="out" type="button">مو أنا؟ غيّر الكنية</button><div id="notify" hidden></div></section>
 {tabs}
-<div class="v" id="tripv"><section class="band dark">{back}{ticket}</div>{mapb}</section><section class="band"><div class="in"><h2>سير الرحلة</h2><ol class="steps">{stepsh}</ol></div></section><section class="band soft"><div class="in"><h2>تقسيم السيارات</h2><div id="carlist">{cars}</div></div></section></div>
+<div class="v" id="tripv"><section class="band soft"><div class="in">{back}<h2>تقسيم السيارات</h2><div id="carlist">{cars}</div></div></section><section class="band"><div class="in"><h2>سير الرحلة</h2><ol class="steps">{stepsh}</ol></div></section><section class="band dark">{ticket}</div>{mapb}</section></div>
 <section class="band v" id="culture"><div class="in">{back}<h2>الثقافة</h2><p class="lead">كل يوم مسابقة، وكل يوم اثنين يجهزونها ويقدمونها.</p><div class="frame todo" id="todo5"></div><h3 class="allh">جدول المسابقات</h3>{cult}</div></section>
-<section class="band v" id="daily"><div class="in">{back}<div class="top2"><h2>مهامي اليومية</h2><span id="dcount"></span></div><div class="bar"><i id="db"></i></div><div id="dlist"></div><p id="dmsg" role="status"></p>
+<section class="band v" id="daily"><div class="in">{back}<div class="top2"><h2>مهامي اليومية</h2><span id="dcount"></span></div>
+<div class="frame" id="dlock"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="6" d="M19 30V20a13 13 0 0 1 26 0v10"/><rect x="11" y="28" width="42" height="30" rx="6" fill="#ffb23e"/><path fill="#0b2a31" d="M32 37a4.500 4.500 0 0 1 2.500 8.200V51h-5v-5.800A4.500 4.500 0 0 1 32 37z"/></svg><h3>تفتح ظهر الخميس 7 يناير</h3><p>مع بداية السفرة، ولكل يوم من أيامها قائمته.</p></div>
+<div id="dopen" hidden><div id="week"></div><div class="bar"><i id="db"></i></div><div id="dlist"></div><p id="dmsg" role="status"></p>
 <label id="hbox"><b>وش العادة اللي بتلتزم فيها؟</b><input type="text" id="hname" maxlength="50" placeholder="مثال: أقرأ 5 صفحات" autocomplete="off"></label>
-<h3 class="allh">آخر 7 أيام</h3><div id="week"></div><p class="priv">تتجدد كل يوم الساعة 3 الفجر. محفوظة في جوالك أنت، وما يشوفها غيرك.</p></div></section>
+<p class="priv">اليوم الجديد يفتح الساعة 3 الفجر. محفوظة في جوالك أنت، وما يشوفها غيرك.</p></div></div></section>
 <footer><div class="fee"><span>رسوم الرحلة</span><b>{fee}</b></div>حلقة حسان بن ثابت</footer>
 {JS}
 <script src="notify.js" defer></script>
@@ -221,17 +229,20 @@ with P() as p:
             g.click(f'[data-go={v}]:visible');g.wait_for_timeout(120);g.screenshot(path=f'/tmp/{3+i}.png',full_page=True);assert g.evaluate('document.documentElement.scrollWidth')<=390;assert not g.is_visible('.fee');g.click('.back:visible');g.wait_for_timeout(120)
         assert g.is_visible('.fee')
         from datetime import datetime as DT
+        if t is not ALL[1]:
+            g.click('#out');g.wait_for_timeout(120);assert g.is_visible('#login');continue
         C=b.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Riyadh');q=C.new_page();q.on('pageerror',lambda x:print('ERR',x))
-        q.clock.install(time=DT.fromisoformat('2027-01-09T22:00:00+03:00'));q.goto(U,wait_until='domcontentloaded')
-        q.fill('#traveller',t[1]);q.click('#lf button');q.click('[data-go=daily]')
-        for i in('witr','fajr','sabah'):q.check(f'[data-d={i}]')
-        q.fill('#hname','أقرأ 5 صفحات');assert q.inner_text('#hl')=='أقرأ 5 صفحات' and q.inner_text('#dcount')=='3 من 9'
-        q.clock.fast_forward('03:30:00');q.check('[data-d=nawm]');assert q.inner_text('#dcount')=='4 من 9'   # 1:30 بعد نص الليل: نفس اليوم
-        q.reload(wait_until='domcontentloaded');assert q.locator('#dlist :checked').count()==4;q.screenshot(path='/tmp/20.png',full_page=True)
-        q.click('.back:visible');q.screenshot(path='/tmp/21.png',full_page=True);q.click('[data-go=daily]')
-        q.clock.fast_forward('02:00:00');assert q.inner_text('#dcount')=='0 من 9' and q.inner_text('#hl')=='أقرأ 5 صفحات'  # 3:30: يوم جديد
-        assert q.locator('#week b').nth(5).inner_text()=='4'
+        q.clock.install(time=DT.fromisoformat('2027-01-07T11:59:00+03:00'));q.goto(U,wait_until='domcontentloaded')
+        q.fill('#traveller',t[1]);q.click('#lf button');q.screenshot(path='/tmp/20.png',full_page=True);q.click('[data-go=daily]');q.wait_for_selector('#daily',state='visible');assert q.is_visible('#dlock') and not q.is_visible('#dopen');q.screenshot(path='/tmp/21.png')
+        q.clock.fast_forward('02:00');assert q.is_visible('#dopen') and not q.is_visible('#dlock') and q.locator('#week button:disabled').count()==4
+        for z in('masa','nawm'):q.check(f'[data-d={z}]')
+        q.fill('#hname','أقرأ 5 صفحات');assert q.inner_text('#dcount')=='2 من 9'
+        q.clock.fast_forward('14:00:00');assert q.inner_text('#dcount')=='2 من 9'   # 2 الفجر: لسا الخميس
+        q.clock.fast_forward('02:00:00');assert q.inner_text('#dcount')=='0 من 9' and q.inner_text('#hl')=='أقرأ 5 صفحات' and q.locator('#week button:disabled').count()==3
         for x in q.locator('#dlist input').all():x.check()
-        assert q.inner_text('#dmsg');assert q.evaluate('document.documentElement.scrollWidth')<=390;print('daily ok')
+        assert q.inner_text('#dmsg');q.click('[data-day="0"]');assert q.inner_text('#dcount')=='2 من 9';q.reload(wait_until='domcontentloaded');assert q.inner_text('#dcount')=='9 من 9';q.click('[data-day="1"]')
+        for z in('hizb','phone','salah'):q.uncheck(f'[data-d={z}]')
+        q.screenshot(path='/tmp/22.png',full_page=True);assert q.evaluate('document.documentElement.scrollWidth')<=390
+        q.clock.fast_forward(864000000);assert q.locator('#week button:disabled').count()==0;print('daily ok')
         g.click('#out');g.wait_for_timeout(120);assert g.is_visible('#login')
 print('OK',N)
