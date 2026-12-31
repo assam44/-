@@ -29,14 +29,13 @@ who=lambda k,d,s:''.join(f'<span data-p="{i}">{e(NAMES[i])}</span>' for i in ran
 def table(cols,rows):
     return '<table><thead><tr>'+''.join(f'<th>{c}</th>' for c in cols)+'</tr></thead><tbody>'+''.join('<tr>'+f'<th>{r[0]}</th>'+''.join(f'<td>{c}</td>' for c in r[1:])+'</tr>' for r in rows)+'</tbody></table>'
 def pr(f):return [[DAYS[d]]+[f(d,s) if (d,s) in PR else '—' for s in range(3)] for d in range(5)]
-two=lambda d:(f'<small>بعد الغداء</small>{who("التسبيع بعد الغداء",d,-1)}' if d else '')+f'<small>بعد العشاء</small>{who("التسبيع بعد العشاء",d,-1)}'
-tb=[table(['اليوم','الغداء','العشاء','التسبيع'],[[DAYS[d],who('الغداء',d,-1),who('العشاء',d,-1),two(d)] for d in range(4)]),
+tb=[table(['اليوم','الغداء','العشاء'],[[DAYS[d],who('الغداء',d,-1),who('العشاء',d,-1)] for d in range(4)])+'<h3 class="allh">جدول التسبيع</h3>'+table(['اليوم','بعد الغداء','بعد العشاء'],[[DAYS[d],who('التسبيع بعد الغداء',d,-1),who('التسبيع بعد العشاء',d,-1)] for d in range(4)]),
 table(['اليوم','قهوة وشاهي الصباح','قهوة وشاهي المساء','الحلى مساءً'],[[DAYS[d]]+[who(k,d,-1) for k in('القهوة والشاهي الصباحية','القهوة والشاهي المسائية','الحلى')] for d in range(5)]),
 table(['اليوم']+STOPS,pr(lambda d,s:f'<small>إمام</small>{who("إمام",d,s)}<small>مؤذن</small>{who("مؤذن",d,s)}')),
 table(['اليوم']+STOPS,pr(lambda d,s:who('كلمة',d,s)))]
 notes=['التسبيع فترتين: بعد الغداء وبعد العشاء.','القهوة والشاهي صباح ومساء، والحلى في المساء.','ثلاث وقفات باليوم لأننا مسافرين ونجمع.','كلمة قصيرة بعد كل وقفة صلاة.']
 back='<button class="back" type="button" data-go="home">رجوع للمربعات</button>'
-tabs=''.join(f'<section class="band v" id="t{i+1}"><div class="in">{back}<h2>{T[i]}</h2><p class="lead">{notes[i]}</p><div class="frame todo" id="todo{i+1}"></div><h3 class="allh">الجدول كامل</h3>{t}</div></section>' for i,t in enumerate(tb))
+tabs=''.join(f'<section class="band v" id="t{i+1}"><div class="in">{back}<h2>{T[i]}</h2><p class="lead">{notes[i]}</p><div class="frame todo" id="todo{i+1}"></div><h3 class="allh">{"جدول الغداء والعشاء" if i==0 else "الجدول كامل"}</h3>{t}</div></section>' for i,t in enumerate(tb))
 cars=''.join(f'<div class="car"><h3>سيارة {i+1}</h3><ul>'+''.join(f'<li class="{"" if k else "drv"}"><span data-p="{sum(map(len,CARS[:i]))+k}">{e(NAMES[sum(map(len,CARS[:i]))+k])}</span><small>{"السائق" if not k else "مشرف" if x[0]=="*" else "راكب"}</small></li>' for k,x in enumerate(c))+'</ul></div>' for i,c in enumerate(CARS))
 def when(x):return DAYS[x[1]]+('، '+STOPS[x[2]] if x[2]>=0 else '')
 data=[{'name':NAMES[i],'k':K[i],'a':AL[i],'sup':SUP[i],'todo':[[[x[0],when(x)] for x in sorted(A[i],key=lambda x:(x[1],x[2])) if x[3]==t] for t in range(5)]} for i in range(N)]
@@ -105,10 +104,11 @@ form{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}form input{border:2px 
 .allh{margin-top:30px;font-size:24px}
 table{width:100%;border-collapse:collapse;margin-top:10px;table-layout:fixed;font-size:15px}
 th,td{border-bottom:1px solid var(--line);padding:9px 4px;text-align:start;vertical-align:top;line-height:1.75;overflow-wrap:anywhere}
-thead th{background:var(--red);color:#fff;font-size:14px;line-height:1.4;vertical-align:middle}tbody th{color:var(--link);font-size:14px}
-td [data-p]{display:block;width:fit-content;line-height:1.4;margin:0 0 7px}
+thead th{background:var(--red);color:#fff;font-size:14px;line-height:1.4;vertical-align:middle}tbody th{color:var(--link);font-size:14px}#t1 th:first-child{width:22%}#t1 td{padding-inline:5px}
+td [data-p]{display:block;line-height:1.35;margin:0 0 7px;padding:5px 7px;border-radius:7px;background:var(--chip);font-size:14px}
 td small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
-.me{background:var(--sun);color:#0b2a31;font-weight:600;border-radius:4px;padding:1px 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+:root{--chip:#dcefec}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--chip:#17505c}}:root[data-theme=dark]{--chip:#17505c}
+.me,td .me{background:var(--sun);color:#0b2a31;font-weight:600;border-radius:4px;padding:5px 7px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .steps{margin:34px auto 0;max-width:820px}.steps li{border-inline-start:5px solid var(--red);margin-inline-start:9px;padding:0 24px 26px 0;position:relative}.steps li:last-child{border-color:transparent}
 .steps li::before{content:"";box-sizing:border-box;position:absolute;top:2px;right:-14px;width:23px;height:23px;border-radius:50%;background:var(--sun);border:5px solid var(--red)}
 .steps span{color:var(--mute);font-size:15px}
