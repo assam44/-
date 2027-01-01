@@ -67,7 +67,7 @@ head=head.replace('</header>','</header>\n<div class="poster"><img src="awal.web
 ticket=re.search(r'<div class="ticket">.*?</div>\n</div></section>',L,re.S)[0][:-len('</div></section>')]
 tcss=re.search(r'<style>\s*#trip\{.*?</style>',L,re.S)[0]
 fee=re.search(r"^FEE='(\d+)'",open(B+'/launch.py',encoding='utf8').read(),re.M)[1]+' <small>ريال</small>'  # نفس قيمة FEE في launch.py
-steps=[('الخميس 7 يناير، بعد الظهر','التجمع عند جامع ابن القيم','كل واحد يروح لسيارته، والسواق يتأكد إن ركابه اكتملوا.'),('الخميس','الانطلاق من القصيم إلى الشرقية','نمشي سوا.'),('الخميس','وقفة المغرب والعشاء','في الطريق، نصلي جمعًا.'),('الخميس','الوصول إلى الشرقية','مكان السكن ينزل هنا قريبًا.'),('الاثنين 11 يناير، بعد الظهر','الرجعة إلى القصيم','نصلي الظهر والعصر ثم نمشي.')]
+steps=[('الخميس 29 رجب، بعد الظهر','التجمع عند جامع ابن القيم','كل واحد يروح لسيارته، والسواق يتأكد إن ركابه اكتملوا.'),('الخميس','الانطلاق من القصيم إلى الشرقية','نمشي سوا.'),('الخميس','وقفة المغرب والعشاء','في الطريق، نصلي جمعًا.'),('الخميس','الوصول إلى الشرقية','مكان السكن ينزل هنا قريبًا.'),('الاثنين 3 شعبان، بعد الظهر','الرجعة إلى القصيم','نصلي الظهر والعصر ثم نمشي.')]
 stepsh=''.join(f'<li><span>{a}</span><h3>{b}</h3><p>{c}</p></li>' for a,b,c in steps)
 mapb=f'<a class="map" href="{e(MAP)}">افتح موقع جامع ابن القيم بالخرائط</a>' if MAP else '<p class="map off">رابط الموقع على الخرائط ينزل هنا قريبًا</p>'
 cult=table(['اليوم','مسؤولين المسابقة'],[[DAYS[d],who('المسابقة',d,-1)] for d in range(5)])
@@ -159,7 +159,7 @@ function draw(){
   box.innerHTML='<h3>المطلوب منك</h3>'+l.map(o=>{const k='k-'+p.k+'-'+o.join('-');return `<label><input type="checkbox" data-k="${esc(k)}"${store.get(k)==='1'?' checked':''}><span><b>${esc(o[0])}</b><span>${esc(o[1])}</span></span></label>`}).join('');
  });
 }
-// المهام اليومية: مقفلة لين ظهر الخميس 7 يناير بتوقيت السعودية، ثم 5 أيام. اليوم يبدأ 3 الفجر (= منتصف الليل UTC)
+// المهام اليومية: مقفلة لين ظهر الخميس 29 رجب بتوقيت السعودية، ثم 5 أيام. اليوم يبدأ 3 الفجر (= منتصف الليل UTC)
 const DL=__DL__,TD=__DAYS__,T0=Date.UTC(2027,0,7),OPEN=T0+9*36e5;
 const opened=()=>Date.now()>=OPEN,today=()=>Math.max(0,Math.min(TD.length-1,Math.floor((Date.now()-T0)/864e5)));
 let sel=-1,shown='';
@@ -168,7 +168,7 @@ const got=d=>{try{const a=JSON.parse(store.get(dk(d))||'[]');return Array.isArra
 const hk=()=>'habit-'+D[me].k,state=()=>me+'/'+opened()+'/'+today();
 function stats(){
  const t=DL.length,o=opened(),n=o?got(today()).length:0,c=o?got(sel).length:0;
- $('s7').textContent=!o?'مقفلة، تفتح ظهر الخميس 7 يناير':n===t?'كملت يومك':'سويت '+n+' من '+t+' اليوم';$('b7').style.width=n/t*100+'%';$('db').style.width=c/t*100+'%';
+ $('s7').textContent=!o?'مقفلة، تفتح ظهر الخميس 29 رجب':n===t?'كملت يومك':'سويت '+n+' من '+t+' اليوم';$('b7').style.width=n/t*100+'%';$('db').style.width=c/t*100+'%';
  $('dcount').textContent=o?c+' من '+t:'';$('dmsg').textContent=o&&c===t?'ما شاء الله، كملت يوم '+TD[sel]+'.':'';
  $('week').innerHTML=TD.map((x,d)=>`<button type="button" data-day="${d}" aria-pressed="${d===sel}"${d>today()?' disabled':''} class="${o&&got(d).length===t?'full':''}">${x}<b>${d>today()?'—':got(d).length+'/'+t}</b></button>`).join('');
 }
@@ -209,7 +209,7 @@ page=head.replace('</head>',tcss+CSS)+f'''{'<p class="sample">معاينة: ال
 <div class="v" id="tripv"><section class="band soft"><div class="in">{back}<h2>تقسيم السيارات</h2><div id="carlist">{cars}</div></div></section><section class="band"><div class="in"><h2>سير الرحلة</h2><ol class="steps">{stepsh}</ol></div></section><section class="band dark">{ticket}</div>{mapb}</section></div>
 <section class="band v" id="culture"><div class="in">{back}<h2>الثقافة</h2><p class="lead">كل يوم مسابقة، وكل يوم اثنين يجهزونها ويقدمونها.</p><div class="frame todo" id="todo5"></div><h3 class="allh">جدول المسابقات</h3>{cult}</div></section>
 <section class="band v" id="daily"><div class="in">{back}<div class="top2"><h2>مهامي اليومية</h2><span id="dcount"></span></div>
-<div class="frame" id="dlock"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="6" d="M19 30V20a13 13 0 0 1 26 0v10"/><rect x="11" y="28" width="42" height="30" rx="6" fill="#ffb23e"/><path fill="#0b2a31" d="M32 37a4.500 4.500 0 0 1 2.500 8.200V51h-5v-5.800A4.500 4.500 0 0 1 32 37z"/></svg><h3>تفتح ظهر الخميس 7 يناير</h3><p>مع بداية السفرة، ولكل يوم من أيامها قائمته.</p></div>
+<div class="frame" id="dlock"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="6" d="M19 30V20a13 13 0 0 1 26 0v10"/><rect x="11" y="28" width="42" height="30" rx="6" fill="#ffb23e"/><path fill="#0b2a31" d="M32 37a4.500 4.500 0 0 1 2.500 8.200V51h-5v-5.800A4.500 4.500 0 0 1 32 37z"/></svg><h3>تفتح ظهر الخميس 29 رجب</h3><p>مع بداية السفرة، ولكل يوم من أيامها قائمته.</p></div>
 <div id="dopen" hidden><div id="week"></div><div class="bar"><i id="db"></i></div><div id="dlist"></div><p id="dmsg" role="status"></p>
 <label id="hbox"><b>وش العادة اللي بتلتزم فيها؟</b><input type="text" id="hname" maxlength="50" placeholder="مثال: أقرأ 5 صفحات" autocomplete="off"></label>
 <p class="priv">اليوم الجديد يفتح الساعة 3 الفجر. محفوظة في جوالك أنت، وما يشوفها غيرك.</p></div></div></section>

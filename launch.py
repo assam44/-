@@ -21,7 +21,7 @@ svg=re.search(r'<svg viewBox="0 0 1200 640".*?</svg>',s,re.S)[0]
 fonts=re.search(r'<link rel="stylesheet"[^>]*>',s)[0]
 img=lambda n:'data:image/webp;base64,'+base64.b64encode(open(f'{B}/{n}.webp','rb').read()).decode()
 fee=f'<p class="big">{FEE} <small>ريال</small></p><p>حوّلها لمسؤول الرحلة عشان يتأكد مكانك.</p>' if FEE else '<p class="big">قريبًا</p><p>بنعلن المبلغ هنا، وبالتحويل يتأكد مكانك.</p>'
-desc=f'من القصيم إلى {DEST}. من الخميس 7 إلى الاثنين 11 يناير.'
+desc=f'من القصيم إلى {DEST}. من الخميس 29 رجب إلى الاثنين 3 شعبان 1448.'
 soon=[('جداول المهام الأربعة','الغداء والعشاء والتسبيع، القهوة والشاهي والحلى، الصلاة والأذان، وكلمات بعد الصلاة'),('تقسيم السيارات','مين يركب مع مين'),('برنامج كل يوم','من الخميس إلى الاثنين'),('صفحتك الخاصة','تدخل بكنيتك وتشوف المطلوب منك')]
 # الدوائر: (الاسم، ملف الصورة في img/، سطر إضافي)
 SEA=[('اللانش','launch'),('الدونات','donut'),('الشراع','parasail')]
@@ -172,7 +172,7 @@ footer{{background:var(--deep);color:#fff;text-align:center;padding:30px 16px}}
 </style>
 <section class="band" id="trip"><div class="ticket">
 <div class="way"><div><span>من</span><b>القصيم</b></div><svg viewBox="0 0 110 40" aria-hidden="true"><path d="M4 36h102" stroke="#0b2a31" stroke-width="3" stroke-dasharray="7 6"/><path fill="#0b6e7c" d="M20 27V17l12-3 11-10h26l12 11h9v12z"/><path fill="#fff" d="M38 14l8-7h9v7zM59 7h8l8 7H59z"/><circle cx="36" cy="28" r="7" fill="#0b2a31"/><circle cx="74" cy="28" r="7" fill="#0b2a31"/></svg><div><span>إلى</span><b>{DEST}</b></div></div>
-<div class="when"><div><span>المشية</span><b>الخميس</b>7 يناير، بعد الظهر</div><div><span>الرجعة</span><b>الاثنين</b>11 يناير، بعد الظهر</div></div>
+<div class="when"><div><span>المشية</span><b>الخميس</b>29 رجب، بعد الظهر</div><div><span>الرجعة</span><b>الاثنين</b>3 شعبان، بعد الظهر</div></div>
 <div class="meet"><span>التجمع</span><b>جامع ابن القيم</b></div>
 </div></section>
 <style>
